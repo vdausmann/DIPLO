@@ -5,7 +5,7 @@ A visual node-based workflow system for automated image analysis and plankton cl
 ## Features
 
 - **Visual Workflow Editor**: Drag-and-drop node-based interface for composing image analysis pipelines
-- **Deep Learning Classification**: Automated plankton classification using LUCYD model
+- **Deep Learning Deconvolution and Classification**: Automated plankton image enhancement using the [LUCYD deconvolution model](https://github.com/ctom2/lucyd-deconvolution)
 - **Image Processing**: Contour detection, morphological operations, and deconvolution
 - **Real-time Visualization**: Live preview of processing results and node outputs
 - **Workflow Persistence**: Save and load workflow definitions as JSON files
@@ -30,6 +30,7 @@ DIPLO/
 ## Installation
 
 ### Requirements
+
 - Python 3.10+
 - PySide6
 - OpenCV (cv2)
@@ -39,25 +40,57 @@ DIPLO/
 ### Quick Start
 
 1. Clone the repository:
+
 ```bash
 git clone https://github.com/yourusername/DIPLO.git
 cd DIPLO
 ```
 
-2. Set up your Python environment (conda/mamba recommended):
+2. Set up your Python environment (Nix, conda, or pip):
+
 ```bash
+# Using Nix
+nix develop ./dependencies
+
 # Using conda
-conda env create -f environment.yml
+conda env create -f environment.yaml
 conda activate diplo
 
-# or using pip
+# Or using pip
 pip install -r requirements.txt
 ```
 
 3. Run the application:
+
 ```bash
 python app.py
 ```
+
+### GPU acceleration (optional)
+
+The code uses PyTorch and will run on CPU by default. If a CUDA-capable GPU is
+available, PyTorch will use it; on Apple Silicon it will use MPS when available.
+To enable GPU acceleration, install a GPU-enabled PyTorch build (and the matching
+CUDA toolkit/cuDNN for NVIDIA). The selection happens via `torch.cuda.is_available()`
+and `torch.backends.mps.is_available()` in the deconvolution node.
+
+### Tested on macOS & Ubuntu 24.04 with:
+
+- Python 3.12.12
+- PySide6 6.10.0
+- NumPy 2.2.6
+- OpenCV (opencv-python) 4.12.0.88
+- Matplotlib 3.10.7
+- Pandas 2.3.3
+- Pillow 12.0.0
+- scikit-image 0.26.0
+- scikit-learn 1.7.2
+- Pydantic 2.12.4
+- Markdown 3.10
+- Streamlit 1.51.0
+- [torch 2.9.1](vscode-file://vscode-app/Applications/Visual%20Studio%20Code.app/Contents/Resources/app/out/vs/code/electron-browser/workbench/workbench.html)
+- Torchvision 0.24.1
+- Transformers 4.57.1
 
 ## Usage
 
@@ -95,6 +128,7 @@ python app.py
 ## Performance Optimizations
 
 The startup flow has been optimized to:
+
 1. Load all nodes without computing
 2. Restore all connections without computing
 3. Execute the entire workflow once in topological order
@@ -131,12 +165,14 @@ diplo_lib/
 ## Dependencies
 
 Key dependencies:
+
 - **PySide6**: Qt for Python UI framework
 - **OpenCV**: Image processing
 - **PyTorch**: Deep learning inference
 - **Numpy/Scipy**: Scientific computing
 
-See `dependencies/flake.nix` for Nix environment setup.
+See `dependencies/flake.nix` for the canonical Nix environment setup. Conda and pip
+env files are provided for convenience.
 
 ## License
 
@@ -144,9 +180,27 @@ See `dependencies/flake.nix` for Nix environment setup.
 
 ## Citation
 
-If you use DIPLO in your research, please cite:
+If you use DIPLO or the LUCYD deconvolution model in your research, please cite:
+
+- LUCYD code: https://github.com/ctom2/lucyd-deconvolution
+- LUCYD paper: https://link.springer.com/chapter/10.1007/978-3-031-43993-3_63
+
 ```
-[Add citation information]
+@InProceedings{10.1007/978-3-031-43993-3_63,
+    author="Chobola, Tom{\'a}{\v{s}}
+    and M{\"u}ller, Gesine
+    and Dausmann, Veit
+    and Theileis, Anton
+    and Taucher, Jan
+    and Huisken, Jan
+    and Peng, Tingying",
+    title="LUCYD: A Feature-Driven Richardson-Lucy Deconvolution Network",
+    booktitle="Medical Image Computing and Computer Assisted Intervention -- MICCAI 2023",
+    year="2023",
+    publisher="Springer Nature Switzerland",
+    pages="656--665",
+    isbn="978-3-031-43993-3"
+}
 ```
 
 ## Support
@@ -155,5 +209,5 @@ For issues, feature requests, or questions, please open an issue on GitHub.
 
 ## Authors
 
-- Original CV_Image_Sequencer: Tim3720
-- DIPLO fork and optimization: vdausmann
+- First idea and concept: Tim3720
+- DIPLO optimization: vdausmann

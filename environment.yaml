@@ -1,0 +1,23 @@
+name: diplo
+channels:
+  - conda-forge
+  - pytorch
+dependencies:
+  - python>=3.10
+  - pip
+  - pyside6
+  - numpy
+  - opencv
+  - matplotlib
+  - pandas
+  - pillow
+  - scikit-image
+  - scikit-learn
+  - pydantic
+  - markdown
+  - streamlit
+  - pytorch
+  - torchvision
+  - transformers
+  - pip:
+      - torchmetrics

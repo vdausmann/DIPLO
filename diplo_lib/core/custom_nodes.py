@@ -1225,6 +1225,12 @@ class DeconvolutionNode(Node):
                          ])
         
         self.name = "DeconvolutionNode"
+        self.help_text = (
+            "Applies the LUCYD deconvolution model to enhance microscopy images.\n\n"
+            "References:\n"
+            "- Code: https://github.com/ctom2/lucyd-deconvolution\n"
+            "- Paper: https://link.springer.com/chapter/10.1007/978-3-031-43993-3_63\n"
+        )
         
         # Internal attributes
         self.model_name = 'lucyd-edof-plankton_231204.pth'

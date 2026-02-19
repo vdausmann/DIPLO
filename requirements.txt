@@ -1,0 +1,15 @@
+pyside6
+numpy
+opencv-python
+matplotlib
+pandas
+pillow
+scikit-image
+scikit-learn
+pydantic
+markdown
+streamlit
+torch
+torchvision
+transformers
+torchmetrics
