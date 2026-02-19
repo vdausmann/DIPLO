@@ -1,213 +1,353 @@
-# DIPLO - Digital Plankton Observer: Workflow Editor
+# DIPLO – Digital Plankton Observer
 
-A visual node-based workflow system for automated image analysis and plankton classification using computer vision and deep learning.
+A visual node-based workflow system for automated microscopy image analysis, segmentation, and plankton classification using computer vision and deep learning. No coding required.
 
-## Features
+Documentation: https://diplo.readthedocs.io/en/latest/index.html
 
-- **Visual Workflow Editor**: Drag-and-drop node-based interface for composing image analysis pipelines
-- **Deep Learning Deconvolution and Classification**: Automated plankton image enhancement using the [LUCYD deconvolution model](https://github.com/ctom2/lucyd-deconvolution)
-- **Image Processing**: Contour detection, morphological operations, and deconvolution
-- **Real-time Visualization**: Live preview of processing results and node outputs
-- **Workflow Persistence**: Save and load workflow definitions as JSON files
-- **Side-by-Side Analysis**: Compare multiple workflows simultaneously
+## Key Features
+
+- **Visual Workflow Editor**: Intuitive drag-and-drop interface to build image analysis pipelines from pre-built processing nodes
+- **Deep Learning Models**: Pre-trained models for:
+  - **Deconvolution**: [LUCYD](https://doi.org/10.5281/zenodo.18699076) – microscopy image enhancement
+  - **Classification**: [ViT (Vision Transformer)](https://huggingface.co/Veit/diplo-vit-plankton) – Plankton species classification
+- **Image Processing Toolkit**: 20+ nodes for segmentation, morphological operations, filtering, and analysis
+- **Real-time Visualization**: Live preview of processing results at each step
+- **Workflow Management**: Save, load, and compare different analysis pipelines
+- **Batch Processing**: Process entire image directories with a single workflow
+- **Export Results**: Automatic export of segmentation masks, classifications, and analysis metrics
 
 ## Project Structure
 
+After installation, you'll see these directories:
+
 ```
 DIPLO/
-├── app.py                  # Main application entry point
-├── diplo_lib/             # Core library (renamed from CV_Image_Sequencer_Lib)
-│   ├── core/              # Node definitions and graph management
-│   ├── ui/                # User interface components
-│   ├── utils/             # Utility functions
-│   └── assets/            # Styles and icons
-├── model/                 # Pre-trained ML models
-├── Workflows/             # Saved workflow definitions
-├── Results/               # Workflow execution results
-└── dependencies/          # Environment configuration (flake.nix)
+├── app.py                 # Main application launcher
+├── diplo_lib/             # DIPLO library (do not modify)
+├── Workflows/             # Your saved workflows (JSON files)
+├── Results/               # Automatically generated results
+├── model/                 # Machine learning models (auto-downloaded)
+└── README.md              # This file
 ```
 
-## Installation
+**You'll mostly work with:**
 
-### Requirements
+- **Workflows/** – Save and load your analysis pipelines here
+- **Results/** – Check here for output files after running workflows
 
-- Python 3.10+
-- PySide6
-- OpenCV (cv2)
-- PyTorch
-- Additional dependencies in `dependencies/flake.nix`
+## Installation & Setup
 
-### Quick Start
+### Prerequisites
 
-1. Clone the repository:
+- **Python 3.10 or newer** (tested on Python 3.12.12)
+- **~2GB disk space** for dependencies and cached models
+- **Optional**: NVIDIA GPU (CUDA 11.8+) or Apple Silicon for faster processing
+
+### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/DIPLO.git
+git clone https://github.com/vdausmann/DIPLO.git
 cd DIPLO
 ```
 
-2. Set up your Python environment (Nix, conda, or pip):
+### Step 2: Create a Python Environment
+
+Choose one method below:
+
+#### Option A: Using Conda (recommended for most users)
 
 ```bash
-# Using Nix
-nix develop ./dependencies
-
-# Using conda
+# Create environment from file
 conda env create -f environment.yaml
 conda activate diplo
+```
 
-# Or using pip
+#### Option B: Using pip
+
+```bash
+# Create a virtual environment
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-3. Run the application:
+#### Option C: Using Nix (for reproducible environments)
+
+```bash
+nix develop ./dependencies/
+```
+
+### Step 3: Run DIPLO
 
 ```bash
 python app.py
 ```
 
-### GPU acceleration (optional)
+The application will launch with a visual editor. On first run, required machine learning models will be automatically downloaded and cached.
 
-The code uses PyTorch and will run on CPU by default. If a CUDA-capable GPU is
-available, PyTorch will use it; on Apple Silicon it will use MPS when available.
-To enable GPU acceleration, install a GPU-enabled PyTorch build (and the matching
-CUDA toolkit/cuDNN for NVIDIA). The selection happens via `torch.cuda.is_available()`
-and `torch.backends.mps.is_available()` in the deconvolution node.
+### Model Downloads
 
-### Tested on macOS & Ubuntu 24.04 with:
+DIPLO uses two pre-trained deep learning models that are automatically downloaded on first use:
 
-- Python 3.12.12
-- PySide6 6.10.0
-- NumPy 2.2.6
-- OpenCV (opencv-python) 4.12.0.88
-- Matplotlib 3.10.7
-- Pandas 2.3.3
-- Pillow 12.0.0
-- scikit-image 0.26.0
-- scikit-learn 1.7.2
-- Pydantic 2.12.4
-- Markdown 3.10
-- Streamlit 1.51.0
-- [torch 2.9.1](vscode-file://vscode-app/Applications/Visual%20Studio%20Code.app/Contents/Resources/app/out/vs/code/electron-browser/workbench/workbench.html)
-- Torchvision 0.24.1
-- Transformers 4.57.1
+| Model                         | Size    | Source                                                      | Purpose                        |
+| ----------------------------- | ------- | ----------------------------------------------------------- | ------------------------------ |
+| **LUCYD Deconvolution** | ~1 MB   | [Zenodo](https://doi.org/10.5281/zenodo.18699076)              | Enhances raw microscopy images |
+| **ViT Classification**  | ~350 MB | [Hugging Face](https://huggingface.co/Veit/diplo-vit-plankton) | Classifies plankton species    |
 
-## Usage
+**No manual download needed** – models are fetched automatically and cached locally for offline use.
 
-### Creating a Workflow
+### GPU Acceleration (Optional)
 
-1. **Add Nodes**: Click "+" button or right-click in the workflow canvas to add nodes
-2. **Configure Nodes**: Double-click nodes to view and set parameters
-3. **Connect Nodes**: Click output sockets and connect to input sockets of other nodes
-4. **Load Images**: Use the Source tab to select input images
-5. **Execute**: Workflows execute automatically when connections change
-6. **Save Results**: Results are automatically saved to the Results directory
+DIPLO will automatically use GPU acceleration if available:
 
-### Workflow Nodes
+- **NVIDIA GPU**: Ensure [CUDA 11.8+](https://developer.nvidia.com/cuda-toolkit) and [cuDNN](https://developer.nvidia.com/cudnn) are installed
+- **Apple Silicon (M1/M2/M3)**: Metal Performance Shaders (MPS) are used automatically
+- **CPU**: Falls back to CPU computation (slower, but fully functional)
 
-- **SourceNode**: Load images from a directory
-- **FindContoursNode**: Detect object contours in images
-- **ClassificationNode**: Classify detected objects using the LUCYD model
-- **DeconvolutionNode**: Apply deconvolution to raw microscopy images
-- **HistogramNode**: Generate histograms from image data
-- **And many more...** See the ADD Node menu for full list
+To enable GPU support, install PyTorch with CUDA:
 
-### Loading and Saving Workflows
-
-- **Save**: Click "Save workflow" in the workflow tab
-- **Load**: Click "Load workflow" to open saved workflows
-- Workflows are stored as JSON files in the `Workflows/` directory
-
-## Key Changes from CV_Image_Sequencer
-
-- Package renamed from `CV_Image_Sequencer_Lib` to `diplo_lib`
-- Optimized startup execution - nodes now execute once in dependency order instead of multiple times
-- Cleaned project structure removing test and temporary files
-- Updated window title and branding to "DIPLO"
-
-## Performance Optimizations
-
-The startup flow has been optimized to:
-
-1. Load all nodes without computing
-2. Restore all connections without computing
-3. Execute the entire workflow once in topological order
-
-This eliminates redundant node executions and significantly reduces startup time.
-
-## Development
-
-### Directory Structure for Development
-
-```
-diplo_lib/
-├── core/              # Core computation engine
-│   ├── nodes.py       # Node base classes and Graph
-│   ├── custom_nodes.py # Specific node implementations
-│   └── types.py       # Type system
-├── ui/               # User interface
-│   ├── main_window.py
-│   ├── tab_widget.py
-│   ├── workflow_tab/  # Workflow visualization and interaction
-│   ├── source_tab/    # Image source management
-│   └── comparison_tab/# Workflow comparison
-└── utils/            # Utility modules
-    └── source_manager.py
+```bash
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
 ```
 
-### Contributing
+### Tested Configuration
 
-1. Create a feature branch
-2. Implement your changes
-3. Test thoroughly
-4. Submit a pull request
+| Component              | Version |
+| ---------------------- | ------- |
+| **Python**       | 3.12.12 |
+| **PySide6**      | 6.10.0  |
+| **PyTorch**      | 2.9.1   |
+| **OpenCV**       | 4.12.0  |
+| **Transformers** | 4.57.1  |
+| **scikit-image** | 0.26.0  |
 
-## Dependencies
+Tested on **macOS 14+** and **Ubuntu 24.04 LTS**.
 
-Key dependencies:
+## Getting Started
 
-- **PySide6**: Qt for Python UI framework
-- **OpenCV**: Image processing
-- **PyTorch**: Deep learning inference
-- **Numpy/Scipy**: Scientific computing
+More detailed documentation: https://diplo.readthedocs.io/en/latest/index.html
 
-See `dependencies/flake.nix` for the canonical Nix environment setup. Conda and pip
-env files are provided for convenience.
+### First Use: Load an Image
 
-## License
+1. **Switch to "Source" tab** (top of window)
+2. **Click "Browse"** and select a folder containing microscopy images
+3. **Adjust playback settings** if needed (offset, stride)
+4. Your first image will appear in the viewer
 
-[Add your license information here]
+### Build Your First Workflow
 
-## Citation
+1. **Switch to "Workflow" tab**
+2. **Add a Source node**: Click "+" → select "SourceNode" from the menu
+3. **Add processing nodes**:
+   - For deconvolution: Add "DeconvolutionNode"
+   - For segmentation: Add "FindContoursNode"
+   - For classification: Add "ClassificationNode"
+4. **Connect nodes**: Click output (right side) of one node → click input (left side) of another
+5. **View results**: Right-click any node → "Inspect results"
+6. **Save your workflow**: Press Ctrl+S (or Cmd+S)
 
-If you use DIPLO or the LUCYD deconvolution model in your research, please cite:
+### Node Categories
 
-- LUCYD code: https://github.com/ctom2/lucyd-deconvolution
-- LUCYD paper: https://link.springer.com/chapter/10.1007/978-3-031-43993-3_63
+DIPLO includes **20 processing nodes** organized by task:
+
+#### Image Enhancement
+
+- **DeconvolutionNode**: Enhances microscopy image quality using LUCYD
+- **ThresholdNode**: Converts images to binary based on intensity threshold
+- **InvertNode**: Inverts image colors
+- **Morphological operations**: Dilate, Erode, etc.
+
+#### Detection & Classification
+
+- **FindContoursNode**: Detects object boundaries in images
+- **SaveContourCropsNode**: Extracts individual objects from images
+- **ClassificationNode**: Classifies detected objects (e.g., species identification)
+- **CalculateRegionPropsNode**: Measures object properties (area, perimeter, etc.)
+
+#### Visualization & Export
+
+- **PlotContourAreaHistogramNode**: Visualizes object size distribution
+- **PlotClassificationHistogramNode**: Shows classification results
+- **ROINode**: Extracts regions of interest
+
+And more! See the **"Node Reference"** section in this guide for details on all 20 nodes.
+
+### Save & Share Your Workflow
+
+Workflows are saved as JSON files in the `Workflows/` directory. You can:
+
+- **Share workflows** with collaborators
+- **Version control** workflows in Git
+- **Batch process** hundreds of images with one workflow
+
+### Example Workflow
+
+A typical plankton analysis workflow looks like:
 
 ```
+SourceNode → DeconvolutionNode → FindContoursNode →
+SaveContourCropsNode → ClassificationNode → PlotClassificationHistogramNode
+```
+
+This pipeline:
+
+1. Loads raw images
+2. Enhances image quality
+3. Detects plankton organisms
+4. Extracts individual cells/organisms
+5. Classifies species
+6. Visualizes classification results
+
+## Frequently Asked Questions
+
+### Do I need internet to use DIPLO?
+
+**First run:** Yes, to download the ML models automatically (2-3 minutes). After that, models are cached locally.
+
+**Subsequent runs:** No, DIPLO works fully offline using cached models.
+
+### Can I use my own trained models?
+
+Yes! See the [Contributing](#contributing) section below.
+
+### Which microscopy formats are supported?
+
+DIPLO supports any format readable by OpenCV (PNG, JPEG, TIFF, etc.). 16-bit and 32-bit images are supported.
+
+### How long does processing take?
+
+Processing speed depends on:
+
+- **Image size**: Larger images take longer
+- **Hardware**: GPU acceleration (NVIDIA/Apple Silicon) is ~10x faster than CPU
+- **Model complexity**: Classification is faster than deconvolution
+- **Workflow complexity**: More nodes = longer processing
+
+Typical processing: 1-10 seconds per image on CPU, <1 second with GPU.
+
+### Where can I find detailed documentation?
+
+Check the [Documentation](https://diplo.readthedocs.io/) for:
+
+- Complete Node Reference (all 20 nodes explained)
+- Detailed usage guides
+- Advanced workflows
+- API documentation
+
+## Models Used
+
+### LUCYD Deconvolution Model
+
+**Purpose**: Enhances fluorescence microscopy images by removing blur and improving contrast.
+
+**Citation**:
+
+```bibtex
 @InProceedings{10.1007/978-3-031-43993-3_63,
-    author="Chobola, Tom{\'a}{\v{s}}
-    and M{\"u}ller, Gesine
-    and Dausmann, Veit
-    and Theileis, Anton
-    and Taucher, Jan
-    and Huisken, Jan
-    and Peng, Tingying",
+    author="Chobola, Tom{\'a}{\v{s}} and M{\"u}ller, Gesine and Dausmann, Veit and Theileis, Anton and Taucher, Jan and Huisken, Jan and Peng, Tingying",
     title="LUCYD: A Feature-Driven Richardson-Lucy Deconvolution Network",
-    booktitle="Medical Image Computing and Computer Assisted Intervention -- MICCAI 2023",
+    booktitle="Medical Image Computing and Computer Assisted Intervention – MICCAI 2023",
     year="2023",
     publisher="Springer Nature Switzerland",
-    pages="656--665",
-    isbn="978-3-031-43993-3"
+    pages="656–665",
 }
 ```
 
-## Support
+**Model Location**: [Zenodo Record 18699076](https://doi.org/10.5281/zenodo.18699076)
 
-For issues, feature requests, or questions, please open an issue on GitHub.
+### ViT Classification Model
 
-## Authors
+**Purpose**: Classifies plankton species from segmented images using Vision Transformer.
 
-- First idea and concept: Tim3720
-- DIPLO optimization: vdausmann
+**Base Model**: [google/vit-base-patch16-224](https://huggingface.co/google/vit-base-patch16-224)
+
+**Fine-tuned Instance**: [Veit/diplo-vit-plankton](https://huggingface.co/Veit/diplo-vit-plankton) on Hugging Face Hub
+
+## Troubleshooting
+
+### Models won't download
+
+**Problem**: "Failed to load model from Hugging Face Hub"
+
+**Solution**:
+
+1. Check internet connection
+2. Verify you have ~2GB free disk space
+3. Try again – downloads can be slow on weak connections
+4. See [model troubleshooting](docs/models/README.md) for manual setup
+
+### Application won't start
+
+**Problem**: "ModuleNotFoundError" or similar
+
+**Solution**:
+
+1. Verify Python 3.10+ is installed: `python --version`
+2. Verify environment is active: `conda activate diplo` (or your venv)
+3. Reinstall dependencies: `pip install -r requirements.txt --force-reinstall`
+
+### Processing is very slow
+
+**Problem**: Nodes take >30 seconds to process
+
+**Solution**:
+
+1. Enable GPU acceleration (see [installation](#step-3-run-diplo))
+2. Reduce image size (resize input images)
+3. Simplify workflow (remove unnecessary nodes)
+
+## Contributing
+
+### For Researchers: Using Custom Models
+
+If you've trained a custom classification or deconvolution model, you can integrate it with DIPLO. See [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) for detailed instructions on:
+
+- Uploading your trained ViT model to Hugging Face Hub
+- Publishing your deconvolution model to Zenodo with DOI
+- Integrating your models into DIPLO
+
+### For Developers: Code Contributions
+
+1. **Fork** the repository on GitHub
+2. **Create a feature branch**: `git checkout -b feature/your-feature`
+3. **Make your changes** and test thoroughly
+4. **Submit a pull request** with description of changes
+
+## Citation
+
+If you use DIPLO in your research, please cite:
+
+**LUCYD Deconvolution**:
+
+```bibtex
+@InProceedings{10.1007/978-3-031-43993-3_63,
+    author="Chobola, Tom{\'a}{\v{s}} and M{\"u}ller, Gesine and Dausmann, Veit and Theileis, Anton and Taucher, Jan and Huisken, Jan and Peng, Tingying",
+    title="LUCYD: A Feature-Driven Richardson-Lucy Deconvolution Network",
+    booktitle="Medical Image Computing and Computer Assisted Intervention – MICCAI 2023",
+    year="2023",
+    doi="10.1007/978-3-031-43993-3_63"
+}
+```
+
+**ViT Classification Model**: [Veit/diplo-vit-plankton](https://huggingface.co/Veit/diplo-vit-plankton)
+
+**DIPLO Software**: [https://github.com/vdausmann/DIPLO](https://github.com/vdausmann/DIPLO)
+
+## License
+
+This project is provided as-is for research purposes. See `LICENSE` file for details.
+
+## Support & Feedback
+
+- **Issues**: [GitHub Issues](https://github.com/vdausmann/DIPLO/issues) for bug reports and feature requests
+- **Documentation**: [ReadTheDocs](https://diplo.readthedocs.io/) for comprehensive guides
+- **Discussions**: [GitHub Discussions](https://github.com/vdausmann/DIPLO/discussions) for questions and ideas
+
+## Authors & Credits
+
+- **DIPLO concept & optimization**: [Veit Dausmann](https://github.com/vdausmann)
+- **Original workflow framework**: Tim3720
+- **LUCYD deconvolution**: [Chobola et al., MICCAI 2023](https://github.com/ctom2/lucyd-deconvolution)
+- **ViT classification**: Built on [google/vit-base-patch16-224](https://huggingface.co/google/vit-base-patch16-224)

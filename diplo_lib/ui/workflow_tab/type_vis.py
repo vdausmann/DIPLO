@@ -11,6 +11,86 @@ from ...core.types import ColorImage, Float, GrayScaleImage, IOType, Int, Option
 from ...core.nodes import Node
 from ...utils.source_manager import convert_cv_to_qt
 
+PARAM_TOOLTIPS = {
+    "SourceNode": {
+        "Offset": "Index of the first frame to load from the source",
+    },
+    "ThresholdNode": {
+        "Threshold value": "Cutoff value used by cv2.threshold",
+        "New value": "Value assigned to pixels that pass the threshold",
+        "Type": "Thresholding mode (Binary, Triangle, Otsu)",
+    },
+    "ClampedDiffNode": {
+        "Cutoff": "Values below this after (img1 - img2) are set to 0",
+    },
+    "RegionOfInterestNode": {
+        "x": "Left edge of the ROI in pixels",
+        "y": "Top edge of the ROI in pixels",
+        "width": "ROI width; <= 0 uses the remaining image width",
+        "height": "ROI height; <= 0 uses the remaining image height",
+    },
+    "ErodeNode": {
+        "kernelSize": "Size of the square erosion kernel in pixels",
+        "iterations": "Number of erosion passes",
+    },
+    "DilateNode": {
+        "kernelSize": "Size of the square dilation kernel in pixels",
+        "iterations": "Number of dilation passes",
+    },
+    "MorphologyOperationNode": {
+        "operation": "Morphology operation (Open, Close)",
+        "kernelSize": "Size of the square morphology kernel in pixels",
+        "iterations": "Number of morphology passes",
+    },
+    "FindContoursNode": {
+        "Mode": "OpenCV contour retrieval mode",
+        "Method": "OpenCV contour approximation method",
+        "Min Area": "Filter out contours smaller than this area",
+        "Draw Color R": "Red channel of contour draw color",
+        "Draw Color G": "Green channel of contour draw color",
+        "Draw Color B": "Blue channel of contour draw color",
+        "Thickness": "Line thickness; -1 fills the contour",
+    },
+    "SaveContourCropsNode": {
+        "Padding": "Extra pixels added around each contour crop",
+        "Min Area": "Filter out small contours before saving",
+    },
+    "ClassificationNode": {
+        "Entropy Threshold": "Predictions above this entropy are marked as OOD",
+        "Temperature": "Logit scaling before softmax; higher = softer probabilities",
+        "Batch Size": "Number of crop images per inference batch",
+    },
+    "PlotContourAreaHistogramNode": {
+        "Bins": "Number of histogram bins",
+        "Min Area (0=auto)": "Lower bound for contour area filter; 0 = auto",
+        "Max Area (0=auto)": "Upper bound for contour area filter; 0 = auto",
+        "Output Dir": "Directory where the histogram image is saved",
+        "Filename Prefix": "Prefix used for the saved histogram file name",
+    },
+    "DeconvolutionNode": {
+        "Batch Size": "Reserved for future batching; currently processes one image",
+        "Min StdDev": "Skip deconvolution when image contrast is below this threshold",
+    },
+    "PlotClassificationHistogramNode": {
+        "Bins": "Number of histogram bins",
+        "Min Area (0=auto)": "Lower bound for contour area filter; 0 = auto",
+        "Max Area (0=auto)": "Upper bound for contour area filter; 0 = auto",
+        "Output Dir": "Directory where the histogram image is saved",
+        "Filename Prefix": "Prefix used for the saved histogram file name",
+    },
+    "CalculateRegionPropsNode": {
+        "Min Area": "Filter out small contours before computing properties",
+        "Output CSV": "Path where the properties table is saved",
+    },
+}
+
+
+def get_param_tooltip(node: Node, name: str, is_input: bool) -> Optional[str]:
+    if not is_input:
+        return None
+    node_key = node.__class__.__name__
+    return PARAM_TOOLTIPS.get(node_key, {}).get(name)
+
 
 
 class TypeVis(QWidget):
@@ -30,14 +110,16 @@ class TypeVis(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
+        tooltip = get_param_tooltip(self.node, self.name, self.is_input)
+
         if self.dtype == ColorImage or self.dtype == GrayScaleImage:
-            self.widget = ImageVis(self.node, self.idx, self.dtype, self.name, self.is_input)
+            self.widget = ImageVis(self.node, self.idx, self.dtype, self.name, self.is_input, tooltip)
         elif issubclass(self.dtype, Int):
-            self.widget = IntVis(self.node, self.idx, self.dtype, self.name, self.is_input)
+            self.widget = IntVis(self.node, self.idx, self.dtype, self.name, self.is_input, tooltip)
         elif issubclass(self.dtype, Float):
-            self.widget = FloatVis(self.node, self.idx, self.dtype, self.name, self.is_input)
+            self.widget = FloatVis(self.node, self.idx, self.dtype, self.name, self.is_input, tooltip)
         elif issubclass(self.dtype, Option):
-            self.widget = OptionVis(self.node, self.idx, self.dtype, self.name, self.is_input)
+            self.widget = OptionVis(self.node, self.idx, self.dtype, self.name, self.is_input, tooltip)
         else:
             self.widget = QLabel(self.name)
         
@@ -58,7 +140,7 @@ class TypeVis(QWidget):
 
 class ImageVis(QWidget):
 
-    def __init__(self, node: Node, idx: int, dtype: type[IOType], name: str, is_input: bool):
+    def __init__(self, node: Node, idx: int, dtype: type[IOType], name: str, is_input: bool, tooltip: Optional[str] = None):
         super().__init__()
         
         self.node = node
@@ -66,6 +148,7 @@ class ImageVis(QWidget):
         self.dtype = dtype
         self.name = name
         self.is_input = is_input
+        self.tooltip = tooltip
 
         if not self.is_input:
             node.new_results.connect(self.on_new_results)
@@ -82,11 +165,15 @@ class ImageVis(QWidget):
 
         label = QLabel(self.name)
         label.setStyleSheet("background-color: transparent;")
+        if self.tooltip:
+            label.setToolTip(self.tooltip)
 
         self.image_label = QLabel()
         self.image_label.setStyleSheet("border: 1px solid black;")
         self.image_label.setFixedSize(self.img_size, self.img_size)
         self.image_label.setPixmap(QPixmap(self.image))
+        if self.tooltip:
+            self.image_label.setToolTip(self.tooltip)
 
 
         layout.addWidget(label)
@@ -112,7 +199,7 @@ class ImageVis(QWidget):
 
 class IntVis(QWidget):
 
-    def __init__(self, node: Node, idx: int, dtype: type[Int], name: str, is_input: bool):
+    def __init__(self, node: Node, idx: int, dtype: type[Int], name: str, is_input: bool, tooltip: Optional[str] = None):
         super().__init__()
         
         self.node = node
@@ -120,6 +207,7 @@ class IntVis(QWidget):
         self.dtype = dtype
         self.name = name
         self.is_input = is_input
+        self.tooltip = tooltip
 
         self.init_ui()
 
@@ -137,12 +225,16 @@ class IntVis(QWidget):
 
         label = QLabel(self.name)
         label.setStyleSheet("background-color: transparent;")
+        if self.tooltip:
+            label.setToolTip(self.tooltip)
         layout.addWidget(label)
 
         self.input = QLineEdit()
         self.input.setFixedSize(40, 20)
         self.input.setStyleSheet("border: 1px solid black;")
         self.input.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        if self.tooltip:
+            self.input.setToolTip(self.tooltip)
 
         default_value = self.node.default_values[self.idx]
         if self.is_input and not default_value is None:
@@ -188,7 +280,7 @@ class IntVis(QWidget):
 
 class FloatVis(QWidget):
 
-    def __init__(self, node: Node, idx: int, dtype: type[Float], name: str, is_input: bool):
+    def __init__(self, node: Node, idx: int, dtype: type[Float], name: str, is_input: bool, tooltip: Optional[str] = None):
         super().__init__()
         
         self.node = node
@@ -196,6 +288,7 @@ class FloatVis(QWidget):
         self.dtype = dtype
         self.name = name
         self.is_input = is_input
+        self.tooltip = tooltip
 
         self.init_ui()
 
@@ -213,12 +306,16 @@ class FloatVis(QWidget):
 
         label = QLabel(self.name)
         label.setStyleSheet("background-color: transparent;")
+        if self.tooltip:
+            label.setToolTip(self.tooltip)
         layout.addWidget(label)
 
         self.input = QLineEdit()
         self.input.setFixedSize(40, 20)
         self.input.setStyleSheet("border: 1px solid black;")
         self.input.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        if self.tooltip:
+            self.input.setToolTip(self.tooltip)
 
         default_value = self.node.default_values[self.idx]
         if self.is_input and not default_value is None:
@@ -264,7 +361,7 @@ class FloatVis(QWidget):
 
 class OptionVis(QWidget):
 
-    def __init__(self, node: Node, idx: int, dtype: type[Option], name: str, is_input: bool):
+    def __init__(self, node: Node, idx: int, dtype: type[Option], name: str, is_input: bool, tooltip: Optional[str] = None):
         super().__init__()
         
         self.node = node
@@ -272,6 +369,7 @@ class OptionVis(QWidget):
         self.dtype = dtype
         self.name = name
         self.is_input = is_input
+        self.tooltip = tooltip
 
         self.init_ui()
 
@@ -287,12 +385,16 @@ class OptionVis(QWidget):
 
         label = QLabel(self.name)
         label.setStyleSheet("background-color: transparent;")
+        if self.tooltip:
+            label.setToolTip(self.tooltip)
         layout.addWidget(label)
 
         self.input = QComboBox()
         self.input.addItems(list(self.dtype.options))
         self.input.setStyleSheet("border: 1px solid black;")
         self.input.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        if self.tooltip:
+            self.input.setToolTip(self.tooltip)
         self.input.setStyleSheet(f"""
                 QComboBox {{
                     font-size: 11px;

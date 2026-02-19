@@ -1,177 +1,251 @@
-# Model Setup Guide for Researchers
+# Using Models in DIPLO
 
-This guide covers how to configure and share the ViT classification and LUCYD deconvolution models with other researchers.
+This guide explains the two pre-trained models that DIPLO uses and how to cite them in your research.
 
-## Quick Start
+## Overview
 
-### For end-users (running DIPLO with default models)
+DIPLO includes two deep learning models that are automatically downloaded on first use:
 
-1. **ViT Classification:** Automatically downloads from Hugging Face Hub on first run
-2. **LUCYD Deconvolution:** Automatically downloads from Zenodo on first run
-3. Both are cached to `~/.cache/diplo/models/` for offline use
+| Model                              | Purpose                                           | Size    | Source                                                          |
+| ---------------------------------- | ------------------------------------------------- | ------- | --------------------------------------------------------------- |
+| **LUCYD Deconvolution**      | Enhances raw fluorescence microscopy images       | ~1 MB   | [Zenodo](https://doi.org/10.5281/zenodo.18699076)                  |
+| **Vision Transformer (ViT)** | Classifies plankton species from segmented images | ~350 MB | [Hugging Face Hub](https://huggingface.co/Veit/diplo-vit-plankton) |
 
-No manual setup required!
-
----
-
-## For Researchers: Publishing Your Models
-
-### Step 1: Train Your Models
-
-You've already created custom models:
-- **ViT model:** Trained classification model (e.g., for plankton species)
-- **LUCYD model:** Fine-tuned or custom deconvolution model
-
-### Step 2A: Share ViT Classification Model on Hugging Face Hub
-
-1. Create a free Hugging Face account: https://huggingface.co/join
-
-2. Install the HF CLI:
-   ```bash
-   pip install huggingface-hub
-   ```
-
-3. Login:
-   ```bash
-   huggingface-cli login
-   ```
-
-4. Upload your trained model:
-   ```bash
-   huggingface-cli upload your-username/diplo-vit-plankton ./path/to/model --repo-type model
-   ```
-
-5. Update DIPLO to use your model:
-   - Edit: `diplo_lib/core/custom_nodes.py`
-   - In `ClassificationNode.__init__`:
-     ```python
-     self.hf_model_id = "your-username/diplo-vit-plankton"
-     ```
-
-6. Researchers can now download and use your model automatically!
-
-**Advantages:**
-- Free, unlimited hosting
-- Integration with `transformers` library (automatic caching)
-- Easy version control and community feedback
-- Citable via Hugging Face
+You do **not** need to manually download these models. DIPLO handles it automatically on first run.
 
 ---
 
-### Step 2B: Share LUCYD Deconvolution Model on Zenodo
+## Automatic Model Download & Caching
 
-1. Create a free Zenodo account: https://zenodo.org/signup
+### First Run (2-3 minutes)
 
-2. Create a new record for your model:
-   - Click "New Upload"
-   - Title: "LUCYD Deconvolution Model for [Your Domain]"
-   - Add your `lucyd-edof-plankton_231204.pth` file
-   - Add publication info, references, DOI
+When you first use a model in DIPLO:
 
-3. Publish the record
-   - Note the **Record ID** (e.g., 1234567)
-   - Get the direct download link:  
-     `https://zenodo.org/record/1234567/files/lucyd-edof-plankton_231204.pth`
+1. **DIPLO detects** you need the model
+2. **Downloads automatically** from Hugging Face Hub (ViT) or Zenodo (LUCYD)
+3. **Caches locally** to `~/.cache/diplo/models/` and `~/.cache/huggingface/`
+4. **Subsequent runs use cache** – no download needed, works offline
 
-4. Update DIPLO to use your model:
-   - Edit: `diplo_lib/core/custom_nodes.py`
-   - In `DeconvolutionNode.__init__`:
-     ```python
-     self.zenodo_url = "https://zenodo.org/record/1234567/files/lucyd-edof-plankton_231204.pth"
-     ```
+### Cache Locations
 
-5. Researchers can now download and use your model automatically!
+The models are stored in:
 
-**Advantages:**
-- Free, permanent hosting
-- Automatic DOI generation (citable in publications!)
-- Download tracking and statistics
-- Version control with data preservation
-- Perfect for reproducible research
+- **ViT (Classification)**: `~/.cache/huggingface/hub/google--vit-base-patch16-224-*`
+- **LUCYD (Deconvolution)**: `~/.cache/diplo/models/lucyd-edof-plankton_231204.pth`
+
+You can safely delete these folders to free space – they'll re-download on next use.
+
+### Offline Mode
+
+After your first download, DIPLO works completely offline:
+
+1. Close your internet connection
+2. Run DIPLO and load a workflow
+3. Everything works normally using cached models
 
 ---
 
-## Step 3: Update Documentation
+## LUCYD Deconvolution Model
 
-### In your project README:
+### What It Does
 
-```markdown
-## Models
+LUCYD applies **deconvolution** to raw fluorescence microscopy images to:
 
-This project uses:
+- Remove blur and out-of-focus light
+- Improve contrast and signal-to-noise ratio
+- Enhance feature visibility for downstream analysis
 
-- **ViT Classification:** [your-username/diplo-vit-plankton](https://huggingface.co/your-username/diplo-vit-plankton) on Hugging Face Hub
-- **LUCYD Deconvolution:** [Zenodo:1234567](https://zenodo.org/record/1234567) with DOI: [10.5281/zenodo.1234567](https://doi.org/10.5281/zenodo.1234567)
+### When to Use It
 
-Models are automatically downloaded and cached on first use.
-```
+Use DeconvolutionNode when you have:
 
-### In citations:
+- ✅ Raw fluorescence microscopy images
+- ✅ Images with blur or out-of-focus light
+- ✅ Need to improve image quality before segmentation
 
-Include model DOIs in your paper/thesis:
+Don't use it for:
+
+- ❌ Already-processed/enhanced images
+- ❌ Brightfield microscopy (not fluorescence)
+- ❌ Very high-resolution images (processing will be slow)
+
+### How to Use in DIPLO
+
+1. In Workflow tab, add **DeconvolutionNode**
+2. Connect it after SourceNode
+3. Run the workflow
+4. Result is deconvolved image shown in "Inspect Results"
+
+### Citation
+
+If you use LUCYD deconvolution in your research, cite:
 
 ```bibtex
-@software{your_name_2024_vit_model,
-  author = {Your Name},
-  title = {DIPLO ViT Classification Model},
-  year = {2024},
-  url = {https://huggingface.co/your-username/diplo-vit-plankton}
-}
-
-@software{your_name_2024_lucyd_model,
-  author = {Your Name},
-  title = {Fine-tuned LUCYD Deconvolution Model},
-  year = {2024},
-  doi = {10.5281/zenodo.1234567},
-  url = {https://zenodo.org/record/1234567}
+@InProceedings{10.1007/978-3-031-43993-3_63,
+    author="Chobola, Tom{\'{a}}s and M{\"{u}}ller, Gesine and Dausmann, Veit and Theileis, Anton and Taucher, Jan and Huisken, Jan and Peng, Tingying",
+    title="LUCYD: A Feature-Driven Richardson-Lucy Deconvolution Network",
+    booktitle="Medical Image Computing and Computer Assisted Intervention -- MICCAI 2023",
+    year="2023",
+    doi="10.1007/978-3-031-43993-3_63"
 }
 ```
 
+**Full Citation**: Chobola et al., "LUCYD: A Feature-Driven Richardson-Lucy Deconvolution Network," in Medical Image Computing and Computer Assisted Intervention – MICCAI 2023, Springer Nature Switzerland, 2023, pp. 656–665. https://doi.org/10.1007/978-3-031-43993-3_63
+
+**Model on Zenodo**: https://doi.org/10.5281/zenodo.18699076
+
+**Source Code**: https://github.com/ctom2/lucyd-deconvolution
+
 ---
 
-## Architecture Overview
+## Vision Transformer (ViT) Classification Model
+
+### What It Does
+
+The Vision Transformer is a deep learning model that:
+
+- Analyzes segmented microscopy images (individual cells/organisms)
+- Predicts the class/species of each object
+- Produces confidence scores for each prediction
+
+### Model Details
+
+- **Base Model**: [google/vit-base-patch16-224](https://huggingface.co/google/vit-base-patch16-224)
+- **Fine-tuned on**: Plankton species classification
+- **Classes**: 25 plankton species/groups
+- **Input Size**: 224×224 pixel images
+- **Output**: Class predictions with confidence scores
+
+### When to Use It
+
+Use ClassificationNode when you have:
+
+- ✅ Segmented images (individual cells/organisms)
+- ✅ Need to classify what each object is
+- ✅ Want automated species/type identification
+
+Don't use it for:
+
+- ❌ Raw, unsegmented images (use FindContoursNode first)
+- ❌ Objects outside the trained species
+- ❌ Very small objects (<50×50 pixels)
+
+### How to Use in DIPLO
+
+1. First, segment images with **FindContoursNode** and **SaveContourCropsNode**
+2. Then add **ClassificationNode** to classify each segmented object
+3. Use **PlotClassificationHistogramNode** to visualize results
+
+Example workflow:
 
 ```
-ClassificationNode
-├─ Hugging Face Hub
-│  └─ Auto-downloads & caches to ~/.cache/huggingface/
-└─ Fallback: diplo_lib/core/models/ (if local copy available)
-
-DeconvolutionNode
-├─ Zenodo (via model_utils.load_lucyd_model_with_cache)
-│  └─ Auto-downloads & caches to ~/.cache/diplo/models/
-└─ Fallback: diplo_lib/core/models/ (if local copy available)
+SourceNode → DeconvolutionNode → FindContoursNode → 
+SaveContourCropsNode → ClassificationNode → PlotClassificationHistogramNode
 ```
 
-The `model_utils.py` module handles all downloads, caching, and errors gracefully.
+### Citation
+
+If you use the ViT classification model, cite the base ViT model:
+
+```bibtex
+@article{dosovitskiy2020image,
+  title="An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+  author="Dosovitskiy, A. and Beyer, L. and Kolesnikov, A. and Weiss, D. and Zareian, F. and Unterthiner, T.",
+  journal="arXiv preprint arXiv:2010.11929",
+  year="2020"
+}
+```
+
+**Model on Hugging Face Hub**: https://huggingface.co/Veit/diplo-vit-plankton
+
+**Base Model**: https://huggingface.co/google/vit-base-patch16-224
 
 ---
 
-## Testing Your Setup
+## Installation & Troubleshooting
 
-1. **Test HF Hub integration:**
-   ```python
-   from transformers import ViTForImageClassification
-   model = ViTForImageClassification.from_pretrained("your-username/diplo-vit-plankton")
+### Models Won't Download?
+
+**Symptom**: "Failed to load model from Hugging Face Hub"
+
+**Solutions**:
+
+1. **Check internet**: Models need download on first run
+
+   ```bash
+   ping google.com  # Verify connectivity
    ```
+2. **Free disk space**: Need ~2GB free
 
-2. **Test Zenodo integration:**
-   ```python
-   from diplo_lib.core.model_utils import load_lucyd_model_with_cache
-   path = load_lucyd_model_with_cache(
-       "https://zenodo.org/record/YOUR_ID/files/lucyd-edof-plankton_231204.pth",
-       "lucyd-edof-plankton_231204.pth"
-   )
-   print(path)
+   ```bash
+   df -h  # Check available space
    ```
+3. **Clear cache** (if corrupted):
 
-3. **Test full workflow:**
-   - Run DIPLO with your updates
-   - Run classification and deconvolution nodes
-   - Check `~/.cache/` for cached models
+   ```bash
+   rm -rf ~/.cache/diplo/models/
+   rm -rf ~/.cache/huggingface/
+   # Restart DIPLO to re-download
+   ```
+4. **Firewall/Proxy**: Some networks block external downloads
+
+   - Try running on a different network
+   - Check with your IT department if on institutional network
+
+### Models Download But Processing is Slow?
+
+**Possible causes**:
+
+1. **CPU-only mode**: Install GPU support (see README.md)
+2. **Large images**: Deconvolution on 4K images is slow
+   - Solution: Resize images to 1024×1024 or smaller
+3. **Many nodes**: Complex workflows are slower
+   - Solution: Remove unnecessary processing nodes
+
+### Wrong Classification Results?
+
+**Possible causes**:
+
+1. **Object too small**: ViT expects 224×224 images
+
+   - Solution: Use SaveContourCropsNode with adequate padding
+2. **Object outside trained species**: ViT trained on 25 plankton species
+
+   - Solution: Check if your organisms are in the training set
+3. **Background noise**: Segmentation included non-biological material
+
+   - Solution: Improve FindContoursNode parameters (threshold, min_area)
 
 ---
 
-## Reference: Model Files
+## Using Custom Models
 
-See [diplo_lib/core/models/README.md](diplo_lib/core/models/README.md) for detailed model information.
+Want to use your own fine-tuned models instead of the defaults?
+
+See **[DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md)** for:
+
+- ✅ How to fine-tune ViT on your plankton species
+- ✅ How to train a custom deconvolution model
+- ✅ How to integrate your models into DIPLO
+- ✅ How to share your models with other researchers
+
+---
+
+## References
+
+**LUCYD Deconvolution**:
+
+- Paper: https://doi.org/10.1007/978-3-031-43993-3_63
+- Code: https://github.com/ctom2/lucyd-deconvolution
+- Model: https://doi.org/10.5281/zenodo.18699076
+
+**Vision Transformer**:
+
+- Paper: https://arxiv.org/abs/2010.11929
+- Base Model: https://huggingface.co/google/vit-base-patch16-224
+- DIPLO Instance: https://huggingface.co/Veit/diplo-vit-plankton
+
+**DIPLO**:
+
+- GitHub: https://github.com/vdausmann/DIPLO
+- Documentation: https://diplo.readthedocs.io/

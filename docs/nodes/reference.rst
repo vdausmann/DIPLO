@@ -26,10 +26,10 @@ Inputs
 Outputs
   - Image (GrayScaleImage or ColorImage), repeated for n_frames
 Parameters
-  - n_frames (constructor)
-  - grayscale_mode (constructor)
-  - enable_resize (constructor)
-  - target_size (constructor)
+  - n_frames (constructor): number of frames to output per compute (creates that many output sockets)
+  - grayscale_mode (constructor): convert images to grayscale when True
+  - enable_resize (constructor): downscale images larger than target_size
+  - target_size (constructor): max (height, width) for resizing; larger images are resized to this size
 Underlying functions
   - SourceManager.get_next_n_frames
   - cv2.resize (when resizing enabled)
@@ -58,9 +58,9 @@ Outputs
   - Threshold value (Float)
   - Type (ThresholdType)
 Parameters
-  - Threshold value: min 0, max 255, default 10
-  - New value: min 0, max 255, default 255
-  - Type: default Binary
+  - Threshold value: min 0, max 255, default 10. Cutoff used by cv2.threshold
+  - New value: min 0, max 255, default 255. Value assigned to pixels that pass the threshold
+  - Type: default Binary. Thresholding mode (Binary, BinaryInv, Trunc, ToZero, ToZeroInv)
 Underlying functions
   - cv2.threshold
 
@@ -82,7 +82,7 @@ Inputs
 Outputs
   - Result Image (GrayScaleImage)
 Parameters
-  - n_inputs (constructor)
+  - n_inputs (constructor): number of input sockets to create for the min reduction
 Underlying functions
   - numpy.minimum.reduce
 
@@ -93,7 +93,7 @@ Inputs
 Outputs
   - Result Image (GrayScaleImage)
 Parameters
-  - n_inputs (constructor)
+  - n_inputs (constructor): number of input sockets to create for the max reduction
 Underlying functions
   - numpy.maximum.reduce
 
@@ -106,7 +106,7 @@ Inputs
 Outputs
   - Result Image (GrayScaleImage)
 Parameters
-  - Cutoff: min 0, max 255, default 0
+  - Cutoff: min 0, max 255, default 0. Values below this after (img1 - img2) are set to 0
 Underlying functions
   - numpy subtraction and clipping
 
@@ -134,10 +134,10 @@ Inputs
 Outputs
   - Result Image (GrayScaleImage)
 Parameters
-  - x default 0
-  - y default 0
-  - width default -1 (full width)
-  - height default -1 (full height)
+  - x: default 0. Left edge of the ROI in pixels
+  - y: default 0. Top edge of the ROI in pixels
+  - width: default -1 (full width). ROI width; <= 0 uses the remaining image width
+  - height: default -1 (full height). ROI height; <= 0 uses the remaining image height
 Underlying functions
   - numpy slicing
 
@@ -150,8 +150,8 @@ Inputs
 Outputs
   - Result Image (GrayScaleImage)
 Parameters
-  - kernelSize: min 0, default 3
-  - iterations: min 0, default 1
+  - kernelSize: min 0, default 3. Size of the square erosion kernel in pixels
+  - iterations: min 0, default 1. Number of erosion passes
 Underlying functions
   - cv2.erode
 
@@ -164,8 +164,8 @@ Inputs
 Outputs
   - Result Image (GrayScaleImage)
 Parameters
-  - kernelSize: min 0, default 3
-  - iterations: min 0, default 1
+  - kernelSize: min 0, default 3. Size of the square dilation kernel in pixels
+  - iterations: min 0, default 1. Number of dilation passes
 Underlying functions
   - cv2.dilate
 
@@ -191,9 +191,9 @@ Inputs
 Outputs
   - Result Image (GrayScaleImage)
 Parameters
-  - operation: default Close
-  - kernelSize: min 0, default 3
-  - iterations: min 0, default 1
+  - operation: default Close. Morphology operation (Open, Close, Gradient, TopHat, BlackHat, etc.)
+  - kernelSize: min 0, default 3. Size of the square morphology kernel in pixels
+  - iterations: min 0, default 1. Number of morphology passes
 Underlying functions
   - cv2.morphologyEx
 
@@ -214,11 +214,11 @@ Outputs
   - Contour Count (Int)
   - Contours (Contours)
 Parameters
-  - Mode default cv2.RETR_EXTERNAL
-  - Method default cv2.CHAIN_APPROX_SIMPLE
-  - Min Area: min 0, max 10000, default 100
-  - Draw Color: defaults R=0, G=255, B=0
-  - Thickness: min -1, max 50, default 2
+  - Mode: default cv2.RETR_EXTERNAL. OpenCV contour retrieval mode
+  - Method: default cv2.CHAIN_APPROX_SIMPLE. OpenCV contour approximation method
+  - Min Area: min 0, max 10000, default 100. Filters out small contours by area
+  - Draw Color: defaults R=0, G=255, B=0. RGB color used to draw contours
+  - Thickness: min -1, max 50, default 2. Line thickness; -1 fills the contour
 Underlying functions
   - cv2.findContours
   - cv2.contourArea
@@ -237,8 +237,8 @@ Outputs
   - Output Directory (String)
   - Status (String)
 Parameters
-  - Padding: min 0, max 100, default 5
-  - Min Area: min 0, max 10000, default 100
+  - Padding: min 0, max 100, default 5. Extra pixels added around each contour crop
+  - Min Area: min 0, max 10000, default 100. Filters out small contours before saving
 Underlying functions
   - cv2.contourArea
   - cv2.boundingRect
@@ -258,9 +258,9 @@ Outputs
   - Classification Count (Int)
   - Status (String)
 Parameters
-  - Entropy Threshold: min 0.0, max 5.0, default 1.0
-  - Temperature: min 0.1, max 3.0, default 1.5
-  - Batch Size: min 1, max 256, default 64
+  - Entropy Threshold: min 0.0, max 5.0, default 1.0. Predictions above this entropy are marked as OOD
+  - Temperature: min 0.1, max 3.0, default 1.5. Logit scaling before softmax; higher = softer probabilities
+  - Batch Size: min 1, max 256, default 64. Number of crop images per inference batch
 Underlying functions
   - transformers.ViTForImageClassification.from_pretrained
   - torch.utils.data.DataLoader
@@ -282,9 +282,11 @@ Outputs
   - Saved Path (String)
   - Status (String)
 Parameters
-  - Bins: min 1, max 200, default 20
-  - Min Area: min 0, max 10_000_000, default 0 (auto)
-  - Max Area: min 0, max 10_000_000, default 0 (auto)
+  - Bins: min 1, max 200, default 20. Number of histogram bins
+  - Min Area: min 0, max 10_000_000, default 0 (auto). Lower bound for contour area filter
+  - Max Area: min 0, max 10_000_000, default 0 (auto). Upper bound for contour area filter
+  - Output Dir: directory where the histogram image is saved
+  - Filename Prefix: prefix used for the saved histogram file name
 Underlying functions
   - matplotlib.pyplot.hist
   - cv2.imwrite
@@ -299,8 +301,8 @@ Outputs
   - Deconvolved Image (GrayScaleImage)
   - Status (String)
 Parameters
-  - Batch Size: min 1, max 32, default 4
-  - Min StdDev: min 0.0, max 100.0, default 2.0
+  - Batch Size: min 1, max 32, default 4. Reserved for future batching; current implementation processes one image at a time
+  - Min StdDev: min 0.0, max 100.0, default 2.0. Skip deconvolution when image contrast is below this threshold
 Underlying functions
   - LUCYD model (diplo_lib/core/lucyd.py)
   - torch (cuda/mps selection, no_grad)
@@ -319,9 +321,11 @@ Outputs
   - Saved Path (String)
   - Status (String)
 Parameters
-  - Bins: min 1, max 200, default 20
-  - Min Area: min 0, max 10_000_000, default 0 (auto)
-  - Max Area: min 0, max 10_000_000, default 0 (auto)
+  - Bins: min 1, max 200, default 20. Number of histogram bins
+  - Min Area: min 0, max 10_000_000, default 0 (auto). Lower bound for contour area filter
+  - Max Area: min 0, max 10_000_000, default 0 (auto). Upper bound for contour area filter
+  - Output Dir: directory where the histogram image is saved
+  - Filename Prefix: prefix used for the saved histogram file name
 Underlying functions
   - json.load
   - numpy.histogram
@@ -341,7 +345,8 @@ Outputs
   - CSV Path (String)
   - Status (String)
 Parameters
-  - Min Area: min 0, max 10000, default 100
+  - Min Area: min 0, max 10000, default 100. Filters out small contours before computing properties
+  - Output CSV: path where the properties table is saved
 Underlying functions
   - skimage.measure.label
   - skimage.measure.regionprops
