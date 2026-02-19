@@ -680,11 +680,12 @@ class ClassificationNode(Node):
         
         self.name = "ClassificationNode"
         
-        # Internal attributes for model path - use WORKFLOW_DIR if available
+        # Internal attributes - use WORKFLOW_DIR if available
         workflow_dir = os.environ.get("WORKFLOW_DIR", ".")
-        project_root = Path(__file__).parent.parent.parent
         
-        self.model_path = str(project_root / "model")
+        # Hugging Face model ID (change to your own model)
+        # You can upload your trained ViT model to HF Hub and use the model ID here
+        self.hf_model_id = "Veit/diplo-vit-plankton"  # Default model; customize to your trained model
         self.output_csv = str(Path(workflow_dir) / "classifications.csv")
         self.binary_mode = False
         self.font_scale = 2  # Changed from 0.6 to 1.2 (double the size)
@@ -868,14 +869,10 @@ class ClassificationNode(Node):
             files = list(Path(crop_dir).glob("*.png")) + list(Path(crop_dir).glob("*.jpg"))
             print(f"  Number of files: {len(files)}")
         
-        print(f"Checking model path: {self.model_path}")
-        print(f"  Exists: {os.path.exists(self.model_path)}")
+        print(f"Loading model from Hugging Face Hub: {self.hf_model_id}")
         
         if not os.path.exists(crop_dir):
             return [ColorImage(value=None), Int(value=0), String(value=f"Error: Directory {crop_dir} not found")]
-        
-        if not os.path.exists(self.model_path):
-            return [ColorImage(value=None), Int(value=0), String(value=f"Error: Model path {self.model_path} not found")]
         
         # Load metadata file
         metadata_path = os.path.join(crop_dir, "crops_metadata.json")
@@ -924,8 +921,13 @@ class ClassificationNode(Node):
                         'path': str(img_path)
                     }
             
-            print("Loading model...")
-            vit = ViTForImageClassification.from_pretrained(self.model_path)
+            print("Loading model from Hugging Face Hub...")
+            try:
+                vit = ViTForImageClassification.from_pretrained(self.hf_model_id)
+            except Exception as e:
+                error_msg = f"Failed to load model from Hugging Face Hub: {str(e)}\nModel ID: {self.hf_model_id}\nMake sure you have internet access or the model is cached locally."
+                print(error_msg)
+                return [ColorImage(value=None), Int(value=0), String(value=error_msg)]
 
             # Use cuda if available
             if torch.cuda.is_available():
@@ -1234,6 +1236,8 @@ class DeconvolutionNode(Node):
         
         # Internal attributes
         self.model_name = 'lucyd-edof-plankton_231204.pth'
+        # Zenodo record URL - update with your actual Zenodo record
+        self.zenodo_url = "https://zenodo.org/records/18699076/files/lucyd-edof-plankton_231204.pth?download=1"
         self.model = None
         self.device = None
         
@@ -1248,9 +1252,9 @@ class DeconvolutionNode(Node):
         self.max_values[2] = Float(value=100.0)
 
     def load_model(self):
-        """Load the LUCYD model (called once on first use)"""
+        """Load the LUCYD model with automatic Zenodo download and caching (called once on first use)"""
         if self.model is not None:
-            return  # Already loaded
+            return True  # Already loaded
         
         import torch
         import os
@@ -1261,14 +1265,24 @@ class DeconvolutionNode(Node):
             print("ERROR: lucyd package not found. Please install it.")
             return False
         
+        try:
+            from .model_utils import load_lucyd_model_with_cache
+        except ImportError:
+            print("ERROR: model_utils module not found.")
+            return False
+        
         print("Loading LUCYD deconvolution model...")
         
-        # Get model path
-        current_dir = os.path.dirname(__file__)
-        model_path = os.path.join(current_dir, 'models', self.model_name)
-        
-        if not os.path.exists(model_path):
-            print(f"ERROR: Model file not found at {model_path}")
+        # Try to load with automatic Zenodo download and caching
+        try:
+            model_path = load_lucyd_model_with_cache(self.zenodo_url, self.model_name)
+            print(f"Using model at: {model_path}")
+        except RuntimeError as e:
+            print(f"ERROR: {e}")
+            print(f"\nTo manually download the model:")
+            print(f"1. Visit your Zenodo record at: {self.zenodo_url}")
+            print(f"2. Download {self.model_name}")
+            print(f"3. Place it in: diplo_lib/core/models/")
             return False
         
         # Initialize model
