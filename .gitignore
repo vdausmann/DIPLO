@@ -1,0 +1,40 @@
+/.direnv
+/flake.lock
+__pycache__/
+**/__pycache__/
+
+# Model files (too large for Git)
+*.safetensors
+*.pth
+*.bin
+model/
+diplo_lib/core/models/
+
+# Data directories
+contour_crops/
+*.csv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# State files
+.state.json
+.state_bkp.json
+
+# Results and outputs
+Results/
+class_histograms/
+histograms/
+
+# Test files
+test.py
+test2.py
+
+# But keep directory structure with a placeholder
+!.gitkeep

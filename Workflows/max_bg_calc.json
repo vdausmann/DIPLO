@@ -1,0 +1,94 @@
+{
+  "nodes": {
+    "000dc27d-6e26-4466-b2ae-df23be55a73b": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 10,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 1025.0,
+      "y": 606.0
+    },
+    "65ae0ca0-f054-4403-afd4-8a9d1504c9ab": {
+      "node": {
+        "node_type": "MaxNode",
+        "params": {
+          "n_inputs": 10
+        },
+        "external_inputs": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 1193.0,
+      "y": 572.0
+    }
+  },
+  "connections": {
+    "65ae0ca0-f054-4403-afd4-8a9d1504c9ab": [
+      [
+        0,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        0
+      ],
+      [
+        1,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        1
+      ],
+      [
+        2,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        2
+      ],
+      [
+        3,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        3
+      ],
+      [
+        4,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        4
+      ],
+      [
+        5,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        5
+      ],
+      [
+        6,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        6
+      ],
+      [
+        7,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        7
+      ],
+      [
+        8,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        8
+      ],
+      [
+        9,
+        "000dc27d-6e26-4466-b2ae-df23be55a73b",
+        9
+      ]
+    ]
+  }
+}

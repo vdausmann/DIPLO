@@ -1,0 +1,151 @@
+{
+  "nodes": {
+    "7df26249-646d-45de-8fd9-7dc365b60e16": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 4,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": -501.0,
+      "y": 126.0
+    },
+    "0a0be199-2aa5-4f85-8e3b-bd069f0f9787": {
+      "node": {
+        "node_type": "MinNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null
+        ]
+      },
+      "x": -270.0,
+      "y": 44.0
+    },
+    "fd4650bb-1eab-4bb6-8743-134ea994c55c": {
+      "node": {
+        "node_type": "MinNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null
+        ]
+      },
+      "x": -267.0,
+      "y": 238.0
+    },
+    "a7ebed66-2b36-411e-a294-446e35d5fd36": {
+      "node": {
+        "node_type": "MaxNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null
+        ]
+      },
+      "x": -95.0,
+      "y": 44.0
+    },
+    "e2ef3476-7836-4d06-9d4e-74a1df2f6110": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 1,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 109.0,
+      "y": 263.0
+    },
+    "5ee21a91-a68e-4354-9f88-348f6578d3d9": {
+      "node": {
+        "node_type": "ABSDiffNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null
+        ]
+      },
+      "x": 299.0,
+      "y": 112.0
+    },
+    "3b910734-c9a8-46ee-b332-02263b6aefba": {
+      "node": {
+        "node_type": "ThresholdNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null,
+          "Triangle"
+        ]
+      },
+      "x": 524.0,
+      "y": 44.0
+    }
+  },
+  "connections": {
+    "0a0be199-2aa5-4f85-8e3b-bd069f0f9787": [
+      [
+        0,
+        "7df26249-646d-45de-8fd9-7dc365b60e16",
+        0
+      ],
+      [
+        1,
+        "7df26249-646d-45de-8fd9-7dc365b60e16",
+        1
+      ]
+    ],
+    "fd4650bb-1eab-4bb6-8743-134ea994c55c": [
+      [
+        0,
+        "7df26249-646d-45de-8fd9-7dc365b60e16",
+        2
+      ],
+      [
+        1,
+        "7df26249-646d-45de-8fd9-7dc365b60e16",
+        3
+      ]
+    ],
+    "a7ebed66-2b36-411e-a294-446e35d5fd36": [
+      [
+        0,
+        "0a0be199-2aa5-4f85-8e3b-bd069f0f9787",
+        0
+      ],
+      [
+        1,
+        "fd4650bb-1eab-4bb6-8743-134ea994c55c",
+        0
+      ]
+    ],
+    "5ee21a91-a68e-4354-9f88-348f6578d3d9": [
+      [
+        0,
+        "a7ebed66-2b36-411e-a294-446e35d5fd36",
+        0
+      ],
+      [
+        1,
+        "e2ef3476-7836-4d06-9d4e-74a1df2f6110",
+        0
+      ]
+    ],
+    "3b910734-c9a8-46ee-b332-02263b6aefba": [
+      [
+        0,
+        "5ee21a91-a68e-4354-9f88-348f6578d3d9",
+        0
+      ]
+    ]
+  }
+}

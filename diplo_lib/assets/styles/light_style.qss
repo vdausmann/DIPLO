@@ -1,0 +1,216 @@
+/* ----- Main Window ----- */
+QMainWindow {
+    background-color: #e8e8ea;
+    color: #1e1e1e;
+    font-family: "Segoe UI", "Helvetica Neue", "Ubuntu", "Roboto", "Arial", sans-serif;
+    font-size: 13px;
+}
+
+/* ----- QWidget ----- */
+QWidget {
+    background-color: #e8e8ea;
+    color: #1e1e1e;
+    border: none;
+    font-family: "Segoe UI", "Helvetica Neue", "Ubuntu", "Roboto", "Arial", sans-serif;
+    font-size: 13px;
+}
+
+/* ----- QLabel ----- */
+QLabel {
+    background-color: transparent;
+    color: #1e1e1e;
+    font-size: 13px;
+}
+
+/* ----- QMenuBar ----- */
+QMenuBar {
+    background-color: #dedee1;
+    border-bottom: 1px solid #b4b4b8;
+}
+QMenuBar::item {
+    padding: 4px 8px;
+}
+QMenuBar::item:selected {
+    background-color: #cfd0d5;
+    border-radius: 4px;
+}
+
+/* ----- QMenu ----- */
+QMenu {
+    background-color: #f3f3f5;
+    border: 1px solid #b4b4b8;
+}
+QMenu::item {
+    padding: 5px 12px;
+}
+QMenu::item:selected {
+    background-color: #3f6fcf;
+    color: white;
+}
+
+/* ----- QLineEdit ----- */
+QLineEdit {
+    background-color: #f9f9fb;
+    color: #1e1e1e;
+    border: 1px solid #b4b4b8;
+}
+QLineEdit:hover {
+    border-color: #3f6fcf;
+}
+QLineEdit:focus {
+    border-color: #3f6fcf;
+    background-color: #ffffff;
+}
+
+/* ----- QPushButton ----- */
+QPushButton {
+    background-color: #3f6fcf;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 500;
+}
+QPushButton:hover {
+    background-color: #365fb5;
+}
+QPushButton:pressed {
+    background-color: #2c4f9a;
+}
+QPushButton:disabled {
+    background-color: #c0c2c8;
+    color: #6c6c6c;
+}
+
+/* Secondary / Subtle button */
+QPushButton#SecondaryButton {
+    background-color: #dedee1;
+    color: #1e1e1e;
+    border: 1px solid #b4b4b8;
+    border-radius: 6px;
+}
+QPushButton#SecondaryButton:hover {
+    background-color: #d0d0d5;
+}
+
+/* Toolbar */
+QWidget#Toolbar {
+    background-color: #dedee1;
+    border-bottom: 1px solid #b4b4b8;
+}
+
+/* ----- Tabs ----- */
+QTabWidget::pane {
+    border: 1px solid #b4b4b8;
+    background: #e8e8ea;
+    top: -1px;
+}
+QTabBar::tab {
+    background-color: #dedee1;
+    color: #1e1e1e;
+    padding: 6px 14px;
+    border: 1px solid #b4b4b8;
+    border-bottom: none;
+}
+QTabBar::tab:selected {
+    background-color: #e8e8ea;
+    border-bottom: 1px solid #e8e8ea;
+}
+QTabBar::tab:!selected {
+    background-color: #dedee1;
+}
+
+/* ----- Task Widgets ----- */
+QWidget#TaskWidget {
+    border-radius: 6px;
+    background-color: #f0f0f3;
+    border: 1px solid #b4b4b8;
+    padding: 4px;
+}
+QWidget#TaskWidget:hover {
+    border-color: #3f6fcf;
+    background-color: #e0e0e5;
+}
+QWidget#TaskWidgetClicked {
+    border-radius: 6px;
+    background-color: #d4d5dc;
+    border: 1px solid #3f6fcf;
+}
+
+/* ----- Labels inside Tasks ----- */
+QLabel#TaskLabel {
+    background-color: transparent;
+    font-size: 13px;
+    color: #1e1e1e;
+    text-align: center;
+}
+QLabel#TaskLabel:hover {
+    color: #3f6fcf;
+}
+QLabel#TaskLabelClicked {
+    font-size: 13px;
+    font-weight: bold;
+    color: #3f6fcf;
+}
+
+
+/* ----- QComboBox ----- */
+QComboBox {
+    background-color: #e8e8e8;          
+    color: #222222;
+    border: 1px solid #c0c0c0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: "Segoe UI", "Helvetica Neue", "Ubuntu", "Roboto", "Arial", sans-serif;
+    font-size: 12px;
+}
+
+QComboBox:hover {
+    border: 1px solid #4a90e2;         
+    background-color: #f5f5f5;
+}
+
+QComboBox:focus {
+    border: 1px solid #4a90e2;
+    background-color: #ffffff;
+}
+
+QComboBox:disabled {
+    background-color: #eeeeee;
+    color: #888888;
+    border: 1px dashed #bbbbbb;
+}
+
+/* Popup menu */
+QComboBox QAbstractItemView {
+    background-color: #ffffff;
+    border: 1px solid #c0c0c0;
+    selection-background-color: #4a90e2;
+    selection-color: white;
+}
+
+/* ----- QGraphicsView ----- */
+QGraphicsView {
+    background-color: #f5f6f7;      /* soft neutral white-gray */
+    border: 1px solid #d0d0d5;
+    border-radius: 6px;
+    outline: none;
+}
+
+/* Optional focus accent */
+QGraphicsView:focus {
+    border: 1px solid #4a90e2;      /* soft blue accent */
+}
+
+/* Scrollbars */
+QScrollBar:horizontal, QScrollBar:vertical {
+    background: #e6e7e8;
+    border: none;
+    margin: 0px;
+}
+QScrollBar::handle:hover {
+    background: #4a90e2;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+    background: none;
+}

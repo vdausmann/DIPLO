@@ -1,0 +1,356 @@
+{
+  "nodes": {
+    "877fba35-e228-4748-b060-3658ed154ed1": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 4,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": -300.0,
+      "y": 406.0
+    },
+    "382c52a4-40fe-467a-9204-10989dd5740e": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 4,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 23.0,
+      "y": 80.0
+    },
+    "dfec2a60-96ae-4f69-bd70-9a9019063163": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 4,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": -300.0,
+      "y": 406.0
+    },
+    "a19a818e-16a9-43e5-8210-3ed4d5a9cf4c": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 1,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 197.0,
+      "y": 313.0
+    },
+    "81469d1f-ea92-4d02-9464-c4c4fa187116": {
+      "node": {
+        "node_type": "ABSDiffNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null
+        ]
+      },
+      "x": 364.0,
+      "y": 163.0
+    },
+    "93d6290d-d7df-42b2-b479-73ddc7dffee1": {
+      "node": {
+        "node_type": "InvertNode",
+        "params": {},
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 532.0,
+      "y": 292.0
+    },
+    "35200c5e-cec2-4e0d-90fc-864411efe133": {
+      "node": {
+        "node_type": "ThresholdNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          10.0,
+          null,
+          null
+        ]
+      },
+      "x": 913.0,
+      "y": 43.0
+    },
+    "c975f425-9228-417f-88e3-9fe6f01c80ee": {
+      "node": {
+        "node_type": "FindContoursNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 1100.0,
+      "y": 41.0
+    },
+    "0e368f5b-f7c8-4dca-85a4-d45992672950": {
+      "node": {
+        "node_type": "SaveContourCropsNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null,
+          400
+        ]
+      },
+      "x": 1330.0,
+      "y": 35.0
+    },
+    "76bae508-7ced-48ff-8491-9e5c2ce0d956": {
+      "node": {
+        "node_type": "ClassificationNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 1664.0,
+      "y": 9.0
+    },
+    "4b9be384-f85c-4dbc-b1e0-1bc3bc6937bd": {
+      "node": {
+        "node_type": "DeconvolutionNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 641.0,
+      "y": 21.0
+    },
+    "3fbba929-db06-40f5-ae26-1f1984b1a2ee": {
+      "node": {
+        "node_type": "InvertNode",
+        "params": {},
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 733.0,
+      "y": 278.0
+    },
+    "fd58bb2f-6806-4697-9b33-c79516ce15ca": {
+      "node": {
+        "node_type": "MaxNode",
+        "params": {
+          "n_inputs": 4
+        },
+        "external_inputs": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 204.0,
+      "y": 62.0
+    },
+    "38ca60e1-acff-4654-873f-cc02bf0855bf": {
+      "node": {
+        "node_type": "PlotContourAreaHistogramNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          50,
+          400,
+          0,
+          null,
+          null
+        ]
+      },
+      "x": 1376.0,
+      "y": 338.0
+    },
+    "3fadfb51-7853-4bbb-83c7-fc2a417df539": {
+      "node": {
+        "node_type": "PlotClassificationHistogramNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          50,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 1781.0,
+      "y": 333.0
+    },
+    "d00924da-1be0-4119-a5c3-2f9adfde1b63": {
+      "node": {
+        "node_type": "CalculateRegionPropsNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 909.0,
+      "y": 401.0
+    }
+  },
+  "connections": {
+    "81469d1f-ea92-4d02-9464-c4c4fa187116": [
+      [
+        0,
+        "fd58bb2f-6806-4697-9b33-c79516ce15ca",
+        0
+      ],
+      [
+        1,
+        "a19a818e-16a9-43e5-8210-3ed4d5a9cf4c",
+        0
+      ]
+    ],
+    "93d6290d-d7df-42b2-b479-73ddc7dffee1": [
+      [
+        0,
+        "81469d1f-ea92-4d02-9464-c4c4fa187116",
+        0
+      ]
+    ],
+    "35200c5e-cec2-4e0d-90fc-864411efe133": [
+      [
+        0,
+        "3fbba929-db06-40f5-ae26-1f1984b1a2ee",
+        0
+      ]
+    ],
+    "c975f425-9228-417f-88e3-9fe6f01c80ee": [
+      [
+        0,
+        "35200c5e-cec2-4e0d-90fc-864411efe133",
+        0
+      ],
+      [
+        1,
+        "4b9be384-f85c-4dbc-b1e0-1bc3bc6937bd",
+        0
+      ]
+    ],
+    "0e368f5b-f7c8-4dca-85a4-d45992672950": [
+      [
+        0,
+        "4b9be384-f85c-4dbc-b1e0-1bc3bc6937bd",
+        0
+      ],
+      [
+        1,
+        "c975f425-9228-417f-88e3-9fe6f01c80ee",
+        2
+      ]
+    ],
+    "76bae508-7ced-48ff-8491-9e5c2ce0d956": [
+      [
+        0,
+        "4b9be384-f85c-4dbc-b1e0-1bc3bc6937bd",
+        0
+      ],
+      [
+        1,
+        "0e368f5b-f7c8-4dca-85a4-d45992672950",
+        1
+      ]
+    ],
+    "4b9be384-f85c-4dbc-b1e0-1bc3bc6937bd": [
+      [
+        0,
+        "93d6290d-d7df-42b2-b479-73ddc7dffee1",
+        0
+      ]
+    ],
+    "3fbba929-db06-40f5-ae26-1f1984b1a2ee": [
+      [
+        0,
+        "4b9be384-f85c-4dbc-b1e0-1bc3bc6937bd",
+        0
+      ]
+    ],
+    "fd58bb2f-6806-4697-9b33-c79516ce15ca": [
+      [
+        0,
+        "382c52a4-40fe-467a-9204-10989dd5740e",
+        0
+      ],
+      [
+        1,
+        "382c52a4-40fe-467a-9204-10989dd5740e",
+        1
+      ],
+      [
+        2,
+        "382c52a4-40fe-467a-9204-10989dd5740e",
+        2
+      ],
+      [
+        3,
+        "382c52a4-40fe-467a-9204-10989dd5740e",
+        3
+      ]
+    ],
+    "38ca60e1-acff-4654-873f-cc02bf0855bf": [
+      [
+        0,
+        "c975f425-9228-417f-88e3-9fe6f01c80ee",
+        2
+      ]
+    ],
+    "3fadfb51-7853-4bbb-83c7-fc2a417df539": [
+      [
+        0,
+        "0e368f5b-f7c8-4dca-85a4-d45992672950",
+        1
+      ]
+    ],
+    "d00924da-1be0-4119-a5c3-2f9adfde1b63": [
+      [
+        0,
+        "4b9be384-f85c-4dbc-b1e0-1bc3bc6937bd",
+        0
+      ],
+      [
+        1,
+        "c975f425-9228-417f-88e3-9fe6f01c80ee",
+        2
+      ]
+    ]
+  }
+}
