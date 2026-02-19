@@ -30,23 +30,16 @@ class AddNodeMenu(QMenu):
         self.addAction(action)
 
         ################################################
-        ## Three channel image nodes
+        ## Image enhancement
         ################################################
-        menu_3C = self.addMenu("3 channel operations") 
-        # action = QAction("Invert", self)
-        # self._actions[action] = Invert3CNode
-        # menu_3C.addAction(action)
+        menu_enhance = self.addMenu("Image enhancement")
+
+        menu_channels = menu_enhance.addMenu("Channel operations")
         action = QAction("Split channels", self)
         self._actions[action] = SplitChannelNode
-        menu_3C.addAction(action)
+        menu_channels.addAction(action)
 
-
-        ################################################
-        ## One channel image nodes
-        ################################################
-        menu_1C = self.addMenu("1 channel operations") 
-
-        menu_morph = menu_1C.addMenu("Morphology operations") 
+        menu_morph = menu_enhance.addMenu("Morphology operations")
         action = QAction("MorphologyOperation", self)
         self._actions[action] = MorphologyOperationNode
         menu_morph.addAction(action)
@@ -57,7 +50,7 @@ class AddNodeMenu(QMenu):
         self._actions[action] = ErodeNode
         menu_morph.addAction(action)
 
-        menu_pxwise = menu_1C.addMenu("Pixelwise operations") 
+        menu_pxwise = menu_enhance.addMenu("Pixelwise operations")
         action = QAction("Pixelwise Min", self)
         self._actions[action] = MinNode
         menu_pxwise.addAction(action)
@@ -73,37 +66,47 @@ class AddNodeMenu(QMenu):
 
         action = QAction("Threshold", self)
         self._actions[action] = ThresholdNode
-        menu_1C.addAction(action)
+        menu_enhance.addAction(action)
         action = QAction("Absolute Diff", self)
         self._actions[action] = ABSDiffNode
-        menu_1C.addAction(action)
+        menu_enhance.addAction(action)
         action = QAction("Clamped Diff", self)
         self._actions[action] = ClampedDiffNode
-        menu_1C.addAction(action)
+        menu_enhance.addAction(action)
         action = QAction("ROI", self)
         self._actions[action] = RegionOfInterestNode
-        menu_1C.addAction(action)
-        action = QAction("Find Contours", self)
-        self._actions[action] = FindContoursNode
-        menu_1C.addAction(action)
-        action = QAction("Save Contour Crops", self)  # Add this
-        self._actions[action] = SaveContourCropsNode  # Add this
-        menu_1C.addAction(action)  # Add this
-        action = QAction("Classification", self)
-        self._actions[action] = ClassificationNode
-        menu_1C.addAction(action)
+        menu_enhance.addAction(action)
         action = QAction("Deconvolution", self)
         self._actions[action] = DeconvolutionNode
-        menu_1C.addAction(action)
-        action = QAction("Plot Contour Area Histogram", self)
-        self._actions[action] = PlotContourAreaHistogramNode
-        menu_1C.addAction(action)
-        action = QAction("Plot Classification Histogram", self)
-        self._actions[action] = PlotClassificationHistogramNode
-        menu_1C.addAction(action)
+        menu_enhance.addAction(action)
+
+        ################################################
+        ## Detection and classification
+        ################################################
+        menu_detect = self.addMenu("Detection and classification")
+        action = QAction("Find Contours", self)
+        self._actions[action] = FindContoursNode
+        menu_detect.addAction(action)
+        action = QAction("Save Contour Crops", self)
+        self._actions[action] = SaveContourCropsNode
+        menu_detect.addAction(action)
+        action = QAction("Classification", self)
+        self._actions[action] = ClassificationNode
+        menu_detect.addAction(action)
         action = QAction("Calculate Region Props", self)
         self._actions[action] = CalculateRegionPropsNode
-        menu_1C.addAction(action)
+        menu_detect.addAction(action)
+
+        ################################################
+        ## Plotting
+        ################################################
+        menu_plot = self.addMenu("Plotting")
+        action = QAction("Plot Contour Area Histogram", self)
+        self._actions[action] = PlotContourAreaHistogramNode
+        menu_plot.addAction(action)
+        action = QAction("Plot Classification Histogram", self)
+        self._actions[action] = PlotClassificationHistogramNode
+        menu_plot.addAction(action)
 
 
     def run(self):
