@@ -8,6 +8,18 @@ It is deliberately Qt-free so it can run in CI, in scripts, and headless on a
 server, and so its outputs are reproducible for the paper.
 """
 
-from .ecotaxa import EcoTaxaObject, EcoTaxaExport, load_ecotaxa_export
+from .ecotaxa import (
+    EcoTaxaObject,
+    EcoTaxaExport,
+    EcoTaxaWriteRecord,
+    load_ecotaxa_export,
+    write_ecotaxa_export,
+)
 
-__all__ = ["EcoTaxaObject", "EcoTaxaExport", "load_ecotaxa_export"]
+__all__ = [
+    "EcoTaxaObject",
+    "EcoTaxaExport",
+    "EcoTaxaWriteRecord",
+    "load_ecotaxa_export",
+    "write_ecotaxa_export",
+]

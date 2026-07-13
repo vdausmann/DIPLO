@@ -11,12 +11,16 @@ carries, among many fields:
 * ``object_annotation_hierarchy`` – full taxonomic lineage ``A>B>C``
 * ``object_*``                    – morphometric features (area, major, circ., ...)
 
-This loader turns such an export into :class:`EcoTaxaObject` records with
-resolved on-disk image paths, a cleaned ground-truth ``label``, and the numeric
-morphometrics. It is Qt-free and has no heavy dependencies so it can run in CI.
+This module both **reads** such exports (:func:`load_ecotaxa_export` →
+:class:`EcoTaxaObject` records with resolved image paths, a cleaned ground-truth
+``label``, and numeric morphometrics) and **writes** them
+(:func:`write_ecotaxa_export`), so the EcoTaxa layout is DIPLO's common
+interchange format between stages: a detection step emits an export, which the
+classification step and/or the benchmark then consume. It is Qt-free and light on
+dependencies so it can run in CI.
 
 The reference for the API/upload side of EcoTaxa lives in ``upload_to_ecotaxa.py``
-at the project root; this module only reads exports.
+at the project root.
 """
 
 from __future__ import annotations
@@ -231,3 +235,104 @@ def load_ecotaxa_export(
         export.objects = export.validated()
 
     return export
+
+
+# Base columns written in a fixed order; feature and extra columns follow.
+_WRITE_BASE_COLUMNS = [
+    "img_file_name",
+    "object_id",
+    "object_annotation_status",
+    "object_annotation_category",
+    "object_annotation_hierarchy",
+]
+
+
+@dataclass
+class EcoTaxaWriteRecord:
+    """One object to write into an EcoTaxa export.
+
+    Provide the crop either as an in-memory array (``image``, saved as PNG) or as
+    an existing file to copy (``image_path``). ``features`` are morphometrics
+    written as ``object_<name>`` columns; ``extra`` is any additional raw columns
+    (e.g. source-frame id and bounding box, which the detection benchmark needs to
+    match predictions to ground truth by position).
+    """
+
+    object_id: str
+    image: Optional["object"] = None  # np.ndarray crop, or None if image_path is given
+    image_path: Optional[Path] = None
+    label: Optional[str] = None  # -> object_annotation_category
+    status: str = "predicted"  # -> object_annotation_status
+    hierarchy: str = ""  # -> object_annotation_hierarchy
+    features: dict[str, float] = field(default_factory=dict)  # -> object_<name> columns
+    extra: dict[str, str] = field(default_factory=dict)  # any additional columns verbatim
+
+
+def write_ecotaxa_export(
+    records: list[EcoTaxaWriteRecord],
+    dest: str | Path,
+    tsv_name: str = "ecotaxa_export.tsv",
+    images_subdir: str = "images",
+    image_ext: str = "png",
+) -> Path:
+    """Write records to an EcoTaxa-format export (image folder + ``ecotaxa_*.tsv``).
+
+    This is the inverse of :func:`load_ecotaxa_export`; an export written here loads
+    back with matching ids, labels, and features. Returns the path to the TSV.
+    """
+    dest = Path(dest)
+    img_dir = dest / images_subdir
+    img_dir.mkdir(parents=True, exist_ok=True)
+
+    # Stable column order: base, then the union of feature columns, then extras.
+    feature_names: list[str] = []
+    extra_names: list[str] = []
+    for r in records:
+        for k in r.features:
+            if k not in feature_names:
+                feature_names.append(k)
+        for k in r.extra:
+            if k not in extra_names:
+                extra_names.append(k)
+    feature_names.sort()
+    feature_columns = [f"object_{n}" for n in feature_names]
+    header = _WRITE_BASE_COLUMNS + feature_columns + extra_names
+
+    rows: list[dict[str, str]] = []
+    for r in records:
+        rel_img = f"{images_subdir}/{r.object_id}.{image_ext}"
+        out_path = dest / rel_img
+        if r.image is not None:
+            import cv2 as cv  # local import keeps module import light
+
+            cv.imwrite(str(out_path), r.image)
+        elif r.image_path is not None:
+            import shutil
+
+            src = Path(r.image_path)
+            rel_img = f"{images_subdir}/{r.object_id}{src.suffix or '.' + image_ext}"
+            shutil.copyfile(src, dest / rel_img)
+        else:
+            raise ValueError(f"record {r.object_id!r} has neither image nor image_path")
+
+        row = {
+            "img_file_name": rel_img,
+            "object_id": r.object_id,
+            "object_annotation_status": r.status,
+            "object_annotation_category": r.label or "",
+            "object_annotation_hierarchy": r.hierarchy,
+        }
+        for name in feature_names:
+            # str(float(...)) avoids numpy scalar reprs like "np.float64(7.0)"
+            row[f"object_{name}"] = "" if name not in r.features else str(float(r.features[name]))
+        for name in extra_names:
+            row[name] = r.extra.get(name, "")
+        rows.append(row)
+
+    tsv_path = dest / tsv_name
+    with open(tsv_path, "w", newline="", encoding="utf-8-sig") as fh:
+        writer = csv.DictWriter(fh, fieldnames=header, delimiter="\t")
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return tsv_path
