@@ -74,11 +74,13 @@ class ComparisonResult:
     def __str__(self) -> str:
         columns = self.score_columns()
         table = self.scores_table()
-        header = "candidate".ljust(20) + "".join(c.rjust(28) for c in columns)
+        name_w = max([len("candidate"), *(len(c) for c in table)]) + 2
+        col_w = {c: len(c) + 3 for c in columns}
+        header = "candidate".ljust(name_w) + "".join(c.rjust(col_w[c]) for c in columns)
         lines = [f"vs ground truth: {self.ground_truth_name}", header]
         for candidate, row in table.items():
-            cells = "".join((f"{row[c]:.4g}" if c in row else "-").rjust(28) for c in columns)
-            lines.append(candidate.ljust(20) + cells)
+            cells = "".join((f"{row[c]:.4g}" if c in row else "-").rjust(col_w[c]) for c in columns)
+            lines.append(candidate.ljust(name_w) + cells)
         return "\n".join(lines)
 
 
