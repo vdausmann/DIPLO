@@ -337,7 +337,7 @@ If you use DIPLO in your research, please cite:
 
 ## License
 
-This project is provided as-is for research purposes. See `LICENSE` file for details.
+DIPLO is released under the **MIT License** — free to use, modify, and distribute, including for commercial and research purposes, with attribution. See the [`LICENSE`](LICENSE) file for the full text.
 
 ## Support & Feedback
 
