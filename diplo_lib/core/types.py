@@ -118,12 +118,25 @@ class String(Scalar):
 @dataclass
 class Contours(IOType):
     value: Optional[list]
-    
+
     @override
     def value_okay(self, other: "IOType") -> bool:
         if not isinstance(other, Contours):
             return False
         return True
+
+@dataclass
+class Labels(IOType):
+    """Per-object class labels, aligned by index to a Contours list.
+
+    Value is a list of str (or None for unclassified), one entry per contour, so a
+    classifier/detector node can carry predictions alongside the detections.
+    """
+    value: Optional[list]
+
+    @override
+    def value_okay(self, other: "IOType") -> bool:
+        return isinstance(other, Labels)
 
 @dataclass
 class AxisChoice(Option):

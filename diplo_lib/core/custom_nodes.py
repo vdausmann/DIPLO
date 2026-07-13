@@ -24,7 +24,7 @@ except ImportError:
 if TYPE_CHECKING:
     from ..utils.source_manager import SourceManager  # GUI-only; kept out of the headless import path
 from .nodes import Node, Graph
-from .types import ColorImage, Float, GrayScaleImage, Int, MorphologyTypes, ThresholdType, Contours, String
+from .types import ColorImage, Float, GrayScaleImage, Int, MorphologyTypes, ThresholdType, Contours, String, Labels
 
 class IDXNode(Node):
     def __init__(self, graph: Graph):
@@ -1532,6 +1532,73 @@ class PlotClassificationHistogramNode(Node):
     
 
 
+def regionprops_to_zooprocess(prop):
+    """Calculate zooprocess morphometric features from a skimage regionprops object.
+
+    Adapted from morphocut. Keys use EcoTaxa's ``object_*`` feature names (written
+    verbatim as columns by the EcoTaxa export), including the bounding box
+    (``bx``/``by``/``width``/``height``) used for detection matching.
+    """
+    return {
+        # width of the smallest rectangle enclosing the object
+        "width": prop.bbox[3] - prop.bbox[1],
+        # height of the smallest rectangle enclosing the object
+        "height": prop.bbox[2] - prop.bbox[0],
+        # X coordinates of the top left point of the smallest rectangle enclosing the object
+        "bx": prop.bbox[1],
+        # Y coordinates of the top left point of the smallest rectangle enclosing the object
+        "by": prop.bbox[0],
+        # circularity : (4∗π ∗Area)/Perim^2 a value of 1 indicates a perfect circle
+        "circ.": (4 * np.pi * prop.filled_area) / prop.perimeter ** 2 if prop.perimeter > 0 else 0,
+        # Surface area of the object excluding holes, in square pixels
+        "area_exc": prop.area,
+        # Surface area of the object in square pixels
+        "area_rprops": prop.filled_area,
+        # Percentage of object's surface area that is comprised of holes
+        "%area": 1 - (prop.area / prop.filled_area) if prop.filled_area > 0 else 0,
+        # Primary axis of the best fitting ellipse for the object
+        "major": prop.major_axis_length,
+        # Secondary axis of the best fitting ellipse for the object
+        "minor": prop.minor_axis_length,
+        # Y position of the center of gravity of the object
+        "centroid_y": prop.centroid[0],
+        # X position of the center of gravity of the object
+        "centroid_x": prop.centroid[1],
+        # The area of the smallest polygon within which all points in the object fit
+        "convex_area": prop.convex_area,
+        # Minimum grey value within the object (0 = black)
+        "min_intensity": prop.intensity_min,
+        # Maximum grey value within the object (255 = white)
+        "max_intensity": prop.intensity_max,
+        # Average grey value within the object
+        "mean_intensity": prop.intensity_mean,
+        # Integrated density
+        "intden": prop.filled_area * prop.mean_intensity,
+        # The length of the outside boundary of the object
+        "perim.": prop.perimeter,
+        # major/minor
+        "elongation": np.divide(prop.major_axis_length, prop.minor_axis_length) if prop.minor_axis_length > 0 else 0,
+        # max-min
+        "range": prop.max_intensity - prop.min_intensity,
+        # perim/area_exc
+        "perimareaexc": prop.perimeter / prop.area if prop.area > 0 else 0,
+        # perim/major
+        "perimmajor": prop.perimeter / prop.major_axis_length if prop.major_axis_length > 0 else 0,
+        # (4 ∗ π ∗ Area_exc)/perim^2
+        "circex": np.divide(4 * np.pi * prop.area, prop.perimeter ** 2) if prop.perimeter > 0 else 0,
+        # Angle between the primary axis and a line parallel to the x-axis of the image
+        "angle": prop.orientation / np.pi * 180 + 90,
+        "bounding_box_area": prop.bbox_area,
+        "eccentricity": prop.eccentricity,
+        "equivalent_diameter": prop.equivalent_diameter,
+        "euler_number": prop.euler_number,
+        "extent": prop.extent,
+        "local_centroid_col": prop.local_centroid[1],
+        "local_centroid_row": prop.local_centroid[0],
+        "solidity": prop.solidity,
+    }
+
+
 class CalculateRegionPropsNode(Node):
     def __init__(self, graph: Graph):
         super().__init__(graph, 
@@ -1562,73 +1629,12 @@ class CalculateRegionPropsNode(Node):
         self.max_values[2] = Int(value=10000)
 
     def regionprop2zooprocess(self, prop):
-        """
-        Calculate zooprocess features from skimage regionprops.
-        Adapted from morphocut
-        """
-        return {
-            # width of the smallest rectangle enclosing the object
-            "width": prop.bbox[3] - prop.bbox[1],
-            # height of the smallest rectangle enclosing the object
-            "height": prop.bbox[2] - prop.bbox[0],
-            # X coordinates of the top left point of the smallest rectangle enclosing the object
-            "bx": prop.bbox[1],
-            # Y coordinates of the top left point of the smallest rectangle enclosing the object
-            "by": prop.bbox[0],
-            # circularity : (4∗π ∗Area)/Perim^2 a value of 1 indicates a perfect circle
-            "circ.": (4 * np.pi * prop.filled_area) / prop.perimeter ** 2 if prop.perimeter > 0 else 0,
-            # Surface area of the object excluding holes, in square pixels
-            "area_exc": prop.area,
-            # Surface area of the object in square pixels
-            "area_rprops": prop.filled_area,
-            # Percentage of object's surface area that is comprised of holes
-            "%area": 1 - (prop.area / prop.filled_area) if prop.filled_area > 0 else 0,
-            # Primary axis of the best fitting ellipse for the object
-            "major": prop.major_axis_length,
-            # Secondary axis of the best fitting ellipse for the object
-            "minor": prop.minor_axis_length,
-            # Y position of the center of gravity of the object
-            "centroid_y": prop.centroid[0],
-            # X position of the center of gravity of the object
-            "centroid_x": prop.centroid[1],
-            # The area of the smallest polygon within which all points in the object fit
-            "convex_area": prop.convex_area,
-            # Minimum grey value within the object (0 = black)
-            "min_intensity": prop.intensity_min,
-            # Maximum grey value within the object (255 = white)
-            "max_intensity": prop.intensity_max,
-            # Average grey value within the object
-            "mean_intensity": prop.intensity_mean,
-            # Integrated density
-            "intden": prop.filled_area * prop.mean_intensity,
-            # The length of the outside boundary of the object
-            "perim.": prop.perimeter,
-            # major/minor
-            "elongation": np.divide(prop.major_axis_length, prop.minor_axis_length) if prop.minor_axis_length > 0 else 0,
-            # max-min
-            "range": prop.max_intensity - prop.min_intensity,
-            # perim/area_exc
-            "perimareaexc": prop.perimeter / prop.area if prop.area > 0 else 0,
-            # perim/major
-            "perimmajor": prop.perimeter / prop.major_axis_length if prop.major_axis_length > 0 else 0,
-            # (4 ∗ π ∗ Area_exc)/perim^2
-            "circex": np.divide(4 * np.pi * prop.area, prop.perimeter ** 2) if prop.perimeter > 0 else 0,
-            # Angle between the primary axis and a line parallel to the x-axis of the image
-            "angle": prop.orientation / np.pi * 180 + 90,
-            "bounding_box_area": prop.bbox_area,
-            "eccentricity": prop.eccentricity,
-            "equivalent_diameter": prop.equivalent_diameter,
-            "euler_number": prop.euler_number,
-            "extent": prop.extent,
-            "local_centroid_col": prop.local_centroid[1],
-            "local_centroid_row": prop.local_centroid[0],
-            "solidity": prop.solidity,
-        }
+        return regionprops_to_zooprocess(prop)
 
     @override
     def compute_function(self, inputs: list):
         if inputs[0] is None or inputs[1] is None:
-            return [ColorImage(value=None), Int(value=0), String(value=""), 
+            return [ColorImage(value=None), Int(value=0), String(value=""),
                     String(value="Error: Missing input image or contours")]
         
         img = inputs[0].value
@@ -1719,5 +1725,150 @@ class CalculateRegionPropsNode(Node):
         
         print(status)
         
-        return [ColorImage(value=annotated_img), Int(value=properties_count), 
+        return [ColorImage(value=annotated_img), Int(value=properties_count),
                 String(value=output_csv), String(value=status)]
+
+
+class EcoTaxaExportNode(Node):
+    """Designated output node: write detections as an EcoTaxa archive.
+
+    Takes a source image and its contours (optionally with per-contour
+    predictions), crops each object, computes all zooprocess morphometrics, and
+    writes a convention-compliant EcoTaxa export (images + ecotaxa_*.tsv). This is
+    the stage-interchange format the benchmark and the classification stage
+    consume. Optionally uploads the archive to EcoTaxa via upload_to_ecotaxa.py.
+    """
+
+    def __init__(self, graph: Graph):
+        super().__init__(graph,
+                         parameter_template=[
+                             ("Input Image", GrayScaleImage),
+                             ("Contours", Contours),
+                             ("Predictions", Labels),
+                             ("Output Dir", String),
+                             ("Source Frame", String),
+                             ("Min Area", Int),
+                             ("Padding", Int),
+                             ("Upload", Int),
+                             ("Upload Config", String),
+                         ],
+                         result_template=[
+                             ("Archive Dir", String),
+                             ("Object Count", Int),
+                             ("Status", String),
+                         ])
+
+        self.name = "EcoTaxaExportNode"
+        self.help_text = (
+            "Writes detected objects as an EcoTaxa archive (images + ecotaxa_*.tsv).\n"
+            "Predictions (optional, aligned to contours) go in the object_prediction\n"
+            "column; object_annotation_category is left for validated ground truth.\n"
+            "Set Upload=1 with an Upload Config path to push it to EcoTaxa."
+        )
+
+        workflow_dir = os.environ.get("WORKFLOW_DIR", ".")
+        self.default_values[3] = String(value=str(Path(workflow_dir) / "ecotaxa_export"))
+        self.default_values[4] = String(value="")
+        self.default_values[5] = Int(value=100)
+        self.default_values[6] = Int(value=5)
+        self.default_values[7] = Int(value=0)
+        self.default_values[8] = String(value="")
+
+        self.min_values[5] = Int(value=0)
+        self.max_values[5] = Int(value=10000)
+        self.min_values[6] = Int(value=0)
+        self.max_values[6] = Int(value=100)
+        self.min_values[7] = Int(value=0)
+        self.max_values[7] = Int(value=1)
+
+    def _upload(self, archive_dir: str, config_path: str) -> str:
+        """Zip the archive and hand it to upload_to_ecotaxa.py (best effort)."""
+        import subprocess
+        import sys
+        import shutil
+
+        if not config_path:
+            return "upload skipped: no Upload Config path set"
+        config = Path(config_path)
+        if not config.exists():
+            return f"upload skipped: config not found at {config_path}"
+        script = Path(__file__).resolve().parents[2] / "upload_to_ecotaxa.py"
+        if not script.exists():
+            return "upload skipped: upload_to_ecotaxa.py not found"
+
+        archive = Path(archive_dir)
+        zip_path = shutil.make_archive(str(archive.parent / archive.name), "zip", root_dir=str(archive))
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(script), zip_path, "--config", str(config)],
+                capture_output=True, text=True, timeout=600,
+            )
+            if proc.returncode == 0:
+                return f"uploaded {zip_path} to EcoTaxa"
+            return f"upload failed (exit {proc.returncode}): {proc.stderr.strip()[:200]}"
+        except Exception as e:  # network/tooling failures shouldn't crash the workflow
+            return f"upload error: {e}"
+
+    @override
+    def compute_function(self, inputs: list):
+        from ..eval.ecotaxa import EcoTaxaWriteRecord, write_ecotaxa_export
+
+        if inputs[0] is None or inputs[1] is None:
+            return [String(value=""), Int(value=0), String(value="Error: Missing image or contours")]
+
+        img = inputs[0].value
+        contours = inputs[1].value
+        if img is None or not contours:
+            return [String(value=""), Int(value=0), String(value="Error: Invalid image or contours")]
+
+        labels = inputs[2].value if inputs[2] is not None else None
+        output_dir = inputs[3].value
+        source_frame = inputs[4].value if inputs[4] is not None else ""
+        min_area = inputs[5].value
+        padding = inputs[6].value
+        upload = inputs[7].value
+        upload_config = inputs[8].value if inputs[8] is not None else ""
+
+        frame_stem = Path(source_frame).stem if source_frame else "frame"
+
+        records = []
+        for i, contour in enumerate(contours):
+            area = cv.contourArea(contour)
+            if area < min_area:
+                continue
+
+            x, y, w, h = cv.boundingRect(contour)
+            px = max(0, x - padding)
+            py = max(0, y - padding)
+            pw = min(img.shape[1] - px, w + 2 * padding)
+            ph = min(img.shape[0] - py, h + 2 * padding)
+            crop = img[py:py + ph, px:px + pw]
+
+            # Full zooprocess morphometrics (bbox in full-frame coords for detection scoring).
+            mask = np.zeros(img.shape[:2], dtype=np.uint8)
+            cv.drawContours(mask, [contour], -1, 255, thickness=cv.FILLED)
+            props = measure.regionprops(measure.label(mask), intensity_image=img)
+            features = regionprops_to_zooprocess(props[0]) if props else {}
+            features["contour_area"] = float(area)
+
+            prediction = labels[i] if (labels is not None and i < len(labels)) else None
+
+            records.append(EcoTaxaWriteRecord(
+                object_id=f"{frame_stem}_{i}",
+                image=crop,
+                prediction=prediction,
+                status="predicted" if prediction else "",
+                sample_id=source_frame,
+                features=features,
+            ))
+
+        if not records:
+            return [String(value=output_dir), Int(value=0),
+                    String(value=f"No contours met min area {min_area}")]
+
+        write_ecotaxa_export(records, output_dir)
+        status = f"Wrote {len(records)} objects to EcoTaxa export at {output_dir}"
+        if upload:
+            status += " | " + self._upload(output_dir, upload_config)
+
+        return [String(value=output_dir), Int(value=len(records)), String(value=status)]
