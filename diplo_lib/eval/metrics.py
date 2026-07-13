@@ -96,13 +96,24 @@ def get_metric(name: str, **kwargs) -> Metric:
 # Classification metrics — align by object_id, compare labels.
 # --------------------------------------------------------------------------- #
 
+def predicted_label(o: EcoTaxaObject) -> Optional[str]:
+    """The label a candidate assigns to an object.
+
+    Reads ``object_prediction`` (how DIPLO runs record model output) if present,
+    otherwise ``object_annotation_category`` (how an EcoTaxa-native predicted
+    archive records it). This lets the same metric score both kinds of candidate.
+    """
+    return o.prediction if o.prediction is not None else o.label
+
+
 def _label_pairs(
     prediction: list[EcoTaxaObject], ground_truth: list[EcoTaxaObject]
 ) -> tuple[list[tuple[str, str]], int, int]:
     """Return (true_label, pred_label) pairs for objects present and labeled in both.
 
-    Also returns how many ground-truth objects were skipped for missing a
-    predicted label or a truth label (coverage bookkeeping).
+    Truth is the validated ``object_annotation_category``; the candidate's label is
+    taken via :func:`predicted_label`. Also returns how many ground-truth objects
+    were skipped for missing a predicted or a truth label (coverage bookkeeping).
     """
     pred_by_id = {o.object_id: o for o in prediction}
     pairs: list[tuple[str, str]] = []
@@ -113,10 +124,11 @@ def _label_pairs(
             unlabeled_gt += 1
             continue
         pred = pred_by_id.get(gt.object_id)
-        if pred is None or pred.label is None:
+        pred_lbl = predicted_label(pred) if pred is not None else None
+        if pred_lbl is None:
             missing_pred += 1
             continue
-        pairs.append((gt.label, pred.label))
+        pairs.append((gt.label, pred_lbl))
     return pairs, missing_pred, unlabeled_gt
 
 

@@ -24,6 +24,7 @@ from .metrics import (
 )
 from .workflow import LoadedWorkflow, build_workflow, load_workflow
 from .runner import BenchmarkRun, DirectorySource, run_workflow, run_workflow_over_directory
+from .compare import ComparisonResult, compare, plot_comparison
 
 __all__ = [
     "LoadedWorkflow",
@@ -33,6 +34,9 @@ __all__ = [
     "DirectorySource",
     "run_workflow",
     "run_workflow_over_directory",
+    "ComparisonResult",
+    "compare",
+    "plot_comparison",
     "EcoTaxaObject",
     "EcoTaxaExport",
     "EcoTaxaWriteRecord",
