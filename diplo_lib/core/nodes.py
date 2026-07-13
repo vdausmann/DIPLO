@@ -1,17 +1,16 @@
 from typing import IO, Any, Optional
-from PySide6.QtCore import QObject, Signal, Slot
+from .signals import Signal
 from .types import IOType, Serializable
 
 
-class Node(QObject, Serializable):
-
-    new_params = Signal()
-    new_results = Signal()
-    new_inputs = Signal(object)
+class Node(Serializable):
 
     def __init__(self, graph: "Graph", parameter_template: list[tuple[str, type[IOType]]] = [], result_template:
                  list[tuple[str, type[IOType]]] = []):
-        super().__init__()
+        # Per-instance signals (Qt-free); the GUI connects to these as before.
+        self.new_params = Signal()
+        self.new_results = Signal()
+        self.new_inputs = Signal(object)
 
         self.graph = graph
         self.name: str = ""
@@ -29,7 +28,6 @@ class Node(QObject, Serializable):
     def compute_function(self, inputs: list[Any]) -> list[Any]:
         return self.results
 
-    @Slot()
     def on_new_data(self):
         self.results = [None for _ in self.result_template]
         self.new_params.emit()
@@ -71,12 +69,10 @@ class Node(QObject, Serializable):
                 external_inputs.append(data.value)
         return {"node_type": self.__class__.__name__, "params": {}, "external_inputs": external_inputs}
 
-class Graph(QObject):
-
-    graph_changed = Signal()  # ADD THIS SIGNAL
+class Graph:
 
     def __init__(self):
-        super().__init__()
+        self.graph_changed = Signal()
 
         self.nodes: list[Node] = []
         self.connections: dict[Node, list[Optional[tuple[Node, int]]]] = {} # Node: [(Node, idx), (Node, idx), ...]

@@ -1,4 +1,4 @@
-from typing import Any, Optional, override
+from typing import Any, Optional, override, TYPE_CHECKING
 import random
 import numpy as np
 import cv2 as cv
@@ -21,7 +21,8 @@ try:
 except ImportError:
     print("Error: skimage not installed. Install with: pip install scikit-image")
 
-from ..utils.source_manager import SourceManager
+if TYPE_CHECKING:
+    from ..utils.source_manager import SourceManager  # GUI-only; kept out of the headless import path
 from .nodes import Node, Graph
 from .types import ColorImage, Float, GrayScaleImage, Int, MorphologyTypes, ThresholdType, Contours, String
 
@@ -37,7 +38,7 @@ class IDXNode(Node):
 
 
 class SourceNode(Node):
-    def __init__(self, graph: Graph, source_manager: SourceManager, n_frames: int = 1,
+    def __init__(self, graph: Graph, source_manager: "SourceManager", n_frames: int = 1,
                  grayscale_mode: bool = False, enable_resize: bool = True, target_size: tuple[int, int] = (2560, 2560)):
 
         if grayscale_mode:

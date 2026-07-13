@@ -1,0 +1,6 @@
+﻿img_file_name	object_id	object_annotation_status	object_annotation_category	object_annotation_hierarchy	object_area	object_major	object_lat
+[t]	[t]	[t]	[t]	[t]	[f]	[f]	[f]
+images/obj1.png	o1	validated	Asteroidea<Asterozoa	Biota>Animalia>Echinodermata>Asterozoa>Asteroidea	715.0	38.68	53.94
+images/obj2.png	o2	validated	Copepoda<Maxillopoda	Biota>Animalia>Arthropoda>Copepoda	120.0	21.9	53.94
+images/obj3.png	o3	predicted	Asteroidea<Asterozoa	Biota>Animalia>Echinodermata>Asterozoa>Asteroidea	300.0	30.0	53.94
+images/obj4.png	o4	validated			50.0	10.0	53.94

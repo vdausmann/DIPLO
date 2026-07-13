@@ -14,6 +14,11 @@ diplo_lib/core/models/
 contour_crops/
 *.csv
 
+# EcoTaxa exports (data artifacts, kept out of the repo) and their extractions
+export__*.zip
+*_data/
+ecotaxa_export*.tsv
+
 # IDE
 .vscode/
 .idea/
