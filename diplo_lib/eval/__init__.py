@@ -23,11 +23,16 @@ from .metrics import (
     register_metric,
 )
 from .workflow import LoadedWorkflow, build_workflow, load_workflow
+from .runner import BenchmarkRun, DirectorySource, run_workflow, run_workflow_over_directory
 
 __all__ = [
     "LoadedWorkflow",
     "build_workflow",
     "load_workflow",
+    "BenchmarkRun",
+    "DirectorySource",
+    "run_workflow",
+    "run_workflow_over_directory",
     "EcoTaxaObject",
     "EcoTaxaExport",
     "EcoTaxaWriteRecord",
