@@ -61,7 +61,14 @@ type compatibility at connection time and executes lazily on new data.
 Deep-learning components are integrated as nodes: **LUCYD** deconvolution
 (Chobola et al., MICCAI 2023) and a fine-tuned **Vision Transformer** classifier
 (`Veit/diplo-vit-plankton`), both auto-downloaded and cached for offline use.
-`[TODO: architecture figure — node graph + data flow.]`
+
+Crucially, the graph engine is decoupled from the GUI: nodes and their execution
+carry no user-interface dependencies, so any workflow saved as JSON can be run
+**headlessly** — in a script, in continuous integration, or over an entire
+dataset. A separate evaluation package (`diplo_lib/eval`) builds on this headless
+engine to provide dataset ingestion, a batch runner, an extensible set of
+metrics, and side-by-side comparison of results. `[TODO: architecture figure —
+node graph + headless evaluation engine + data flow.]`
 
 ### 2.2 Software functionalities
 
@@ -70,20 +77,52 @@ Deep-learning components are integrated as nodes: **LUCYD** deconvolution
   (contours, ROI, region properties), classification, and visualisation/export.
 - Batch processing of image directories from a single workflow.
 - Save/load workflows as JSON (shareable, version-controllable).
-- **Measurement & comparison layer** `[TODO — describe the fixed-metric,
-  fixed-dataset comparison capability; this is the paper's core claim and the
-  feature to foreground/finish.]`
+- **Measurement & comparison layer (the core contribution).** DIPLO adopts the
+  EcoTaxa export format — a folder of object images plus a tab-separated table
+  (`ecotaxa_*.tsv`) — as a single *interchange between stages* and as the *unit of
+  comparison*. A designated export node writes a pipeline's detections (object
+  crops, a full set of morphometric descriptors, and, when available, model
+  predictions in the `object_prediction` field) as a convention-compliant EcoTaxa
+  archive; validated ground truth remains in `object_annotation_category`, so
+  predictions never overwrite it. A headless runner executes a workflow over an
+  entire dataset directory and aggregates the per-image archives into one export,
+  keyed by source frame. Competing results are then scored against a **fixed,
+  annotated ground-truth archive** by a **registry of metrics** — detection
+  precision/recall/F1 via intersection-over-union matching, and classification
+  accuracy and macro-F1 — that is *user-extensible*: a new scorecard is a small
+  class that registers itself, added without modifying the core. The comparison
+  step accepts any set of EcoTaxa archives — successive retrainings of a model,
+  alternative pipelines, or an EcoTaxa-native prediction export — and reports them
+  side by side as a table and a figure. This turns "did this change help?" from an
+  impression into a reproducible measurement on fixed data.
 - *(Optional / future work)* lightweight parameter sweeps for tuning. `[Keep
-  scoped — do not let hyperparameter optimisation balloon the paper.]`
+  scoped — hyperparameter optimisation is out of scope for this paper.]`
 
 ## 3. Illustrative examples
 
-**The demonstration that proves the core claim.** Using a `[TODO: non-PIScO
-microscopy dataset — keeps the firewall with the PIScO application paper]`, build
-2–3 competing pipelines (e.g. threshold-only vs. deconvolution + contours vs.
-deconvolution + ViT) and show DIPLO reporting them side-by-side against fixed
-metrics: object counts, size distributions, and per-class classification
-agreement. `[TODO: comparison figure — this is Figure 1 of the paper.]`
+DIPLO's benchmarking layer supports two complementary tasks that share one
+comparison mechanism. In **detection/segmentation**, raw full-frame microscopy
+images are processed by a pipeline (background handling, optional deconvolution,
+thresholding, morphological cleanup, and contour extraction); its output — object
+crops with morphometrics — is written as an EcoTaxa archive and scored, by spatial
+IoU matching against annotated frames, on how completely and accurately it finds
+objects. In **classification**, an EcoTaxa archive of object crops is labelled by
+the fine-tuned ViT, and successive model iterations are scored against
+expert-validated labels (accuracy, macro-F1).
+
+Because every stage speaks the same EcoTaxa format, the two tasks compose: an
+upstream detector emits crops that a classifier then labels, and the same fixed
+metrics compare a modular pipeline against alternatives on identical data. The
+comparison consumes EcoTaxa archives directly, so a fully annotated dataset can be
+uploaded once as ground truth and any number of candidates — model retrainings,
+competing pipelines, or an EcoTaxa-native prediction export — measured against it.
+
+We demonstrate the layer on `[TODO: a non-PIScO EcoTaxa dataset]`, building
+`[TODO: 2–3 competing pipelines / model iterations]` and reporting their scores
+side by side (Fig. 1). The complete build–run–measure–compare procedure is
+provided as a reproducible script (`scripts/benchmark_demo.py`), which also runs
+on synthetic data (`--demo`) so the mechanism can be exercised without external
+inputs. `[TODO: comparison figure — this is Figure 1 of the paper.]`
 
 ## 4. Impact
 
