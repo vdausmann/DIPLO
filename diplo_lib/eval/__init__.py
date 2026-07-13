@@ -22,8 +22,12 @@ from .metrics import (
     get_metric,
     register_metric,
 )
+from .workflow import LoadedWorkflow, build_workflow, load_workflow
 
 __all__ = [
+    "LoadedWorkflow",
+    "build_workflow",
+    "load_workflow",
     "EcoTaxaObject",
     "EcoTaxaExport",
     "EcoTaxaWriteRecord",
