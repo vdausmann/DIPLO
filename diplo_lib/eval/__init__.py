@@ -15,6 +15,13 @@ from .ecotaxa import (
     load_ecotaxa_export,
     write_ecotaxa_export,
 )
+from .metrics import (
+    Metric,
+    MetricResult,
+    available_metrics,
+    get_metric,
+    register_metric,
+)
 
 __all__ = [
     "EcoTaxaObject",
@@ -22,4 +29,9 @@ __all__ = [
     "EcoTaxaWriteRecord",
     "load_ecotaxa_export",
     "write_ecotaxa_export",
+    "Metric",
+    "MetricResult",
+    "available_metrics",
+    "get_metric",
+    "register_metric",
 ]
