@@ -7,8 +7,9 @@ carries, among many fields:
 * ``img_file_name``               – image path relative to the archive root
 * ``object_id``                   – unique object identifier
 * ``object_annotation_status``    – e.g. ``validated`` / ``predicted`` / ``dubious``
-* ``object_annotation_category``  – the label, in EcoTaxa ``name<ancestor`` display form
+* ``object_annotation_category``  – the validated label, in ``name<ancestor`` display form
 * ``object_annotation_hierarchy`` – full taxonomic lineage ``A>B>C``
+* ``object_prediction``           – model prediction (custom column; empty if none)
 * ``object_*``                    – morphometric features (area, major, circ., ...)
 
 This module both **reads** such exports (:func:`load_ecotaxa_export` →
@@ -47,6 +48,7 @@ _NON_FEATURE_OBJECT_COLUMNS = {
     "object_annotation_time",
     "object_annotation_category",
     "object_annotation_hierarchy",
+    "object_prediction",
     # Acquisition/geolocation metadata that is numeric but not a shape descriptor.
     "object_lat",
     "object_lon",
@@ -92,10 +94,11 @@ class EcoTaxaObject:
     object_id: str
     img_file_name: str
     image_path: Optional[Path]  # absolute path on disk, or None if the file is missing
-    label: Optional[str]  # cleaned ground-truth taxon, or None if unclassified
+    label: Optional[str]  # cleaned ground-truth taxon (object_annotation_category), or None
     category_raw: str  # original ``name<ancestor`` string
     hierarchy: str  # full ``A>B>C`` lineage
     annotation_status: str  # e.g. "validated"
+    prediction: Optional[str] = None  # model label (object_prediction), or None if empty
     features: dict[str, float] = field(default_factory=dict)  # numeric object_* morphometrics
     raw: dict[str, str] = field(default_factory=dict)  # every column, unparsed
 
@@ -224,6 +227,7 @@ def load_ecotaxa_export(
                 category_raw=category_raw,
                 hierarchy=(row.get("object_annotation_hierarchy") or "").strip(),
                 annotation_status=(row.get("object_annotation_status") or "").strip(),
+                prediction=_clean_label(row.get("object_prediction") or ""),
                 features=features,
                 raw=dict(row),
             )
@@ -237,13 +241,19 @@ def load_ecotaxa_export(
     return export
 
 
-# Base columns written in a fixed order; feature and extra columns follow.
-_WRITE_BASE_COLUMNS = [
-    "img_file_name",
-    "object_id",
-    "object_annotation_status",
-    "object_annotation_category",
-    "object_annotation_hierarchy",
+# Base columns and their EcoTaxa type codes ("[t]" text, "[f]" float), in order.
+# Every column is level-prefixed (img_/object_/sample_) per the EcoTaxa convention.
+# Model predictions go in the custom `object_prediction` column so they never
+# overwrite `object_annotation_category`, which is reserved for validated truth.
+_WRITE_BASE_COLUMNS: list[tuple[str, str]] = [
+    ("img_file_name", "[t]"),
+    ("img_rank", "[f]"),
+    ("object_id", "[t]"),
+    ("object_annotation_category", "[t]"),
+    ("object_annotation_status", "[t]"),
+    ("object_annotation_hierarchy", "[t]"),
+    ("object_prediction", "[t]"),
+    ("sample_id", "[t]"),
 ]
 
 
@@ -252,18 +262,22 @@ class EcoTaxaWriteRecord:
     """One object to write into an EcoTaxa export.
 
     Provide the crop either as an in-memory array (``image``, saved as PNG) or as
-    an existing file to copy (``image_path``). ``features`` are morphometrics
-    written as ``object_<name>`` columns; ``extra`` is any additional raw columns
-    (e.g. source-frame id and bounding box, which the detection benchmark needs to
-    match predictions to ground truth by position).
+    an existing file to copy (``image_path``). ``prediction`` is the model label
+    (``object_prediction`` — empty when there is none yet); ``category`` is the
+    validated ground-truth label (``object_annotation_category``). ``sample_id``
+    identifies the source frame, which the detection benchmark groups crops by.
+    ``features`` are morphometrics written as ``object_<name>`` columns (put a
+    bounding box here as ``bx``/``by``/``width``/``height`` for detection scoring).
     """
 
     object_id: str
     image: Optional["object"] = None  # np.ndarray crop, or None if image_path is given
     image_path: Optional[Path] = None
-    label: Optional[str] = None  # -> object_annotation_category
-    status: str = "predicted"  # -> object_annotation_status
+    prediction: Optional[str] = None  # -> object_prediction (empty if no prediction)
+    category: Optional[str] = None  # -> object_annotation_category (validated ground truth)
+    status: str = ""  # -> object_annotation_status (e.g. "predicted", "validated", "")
     hierarchy: str = ""  # -> object_annotation_hierarchy
+    sample_id: str = ""  # -> sample_id (source frame)
     features: dict[str, float] = field(default_factory=dict)  # -> object_<name> columns
     extra: dict[str, str] = field(default_factory=dict)  # any additional columns verbatim
 
@@ -274,11 +288,15 @@ def write_ecotaxa_export(
     tsv_name: str = "ecotaxa_export.tsv",
     images_subdir: str = "images",
     image_ext: str = "png",
+    include_type_row: bool = True,
 ) -> Path:
     """Write records to an EcoTaxa-format export (image folder + ``ecotaxa_*.tsv``).
 
-    This is the inverse of :func:`load_ecotaxa_export`; an export written here loads
-    back with matching ids, labels, and features. Returns the path to the TSV.
+    Follows the EcoTaxa TSV convention: level-prefixed columns, the mandatory
+    ``img_file_name`` and ``object_id``, and (by default) the ``[t]``/``[f]`` type
+    row on line 2 for a clean import. This is the inverse of
+    :func:`load_ecotaxa_export`; an export written here loads back with matching
+    ids, predictions, categories, and features. Returns the path to the TSV.
     """
     dest = Path(dest)
     img_dir = dest / images_subdir
@@ -295,17 +313,25 @@ def write_ecotaxa_export(
             if k not in extra_names:
                 extra_names.append(k)
     feature_names.sort()
+
+    base_columns = [c for c, _ in _WRITE_BASE_COLUMNS]
     feature_columns = [f"object_{n}" for n in feature_names]
-    header = _WRITE_BASE_COLUMNS + feature_columns + extra_names
+    header = base_columns + feature_columns + extra_names
+
+    # EcoTaxa type row: features are numeric, everything else defaults to text.
+    types = {c: t for c, t in _WRITE_BASE_COLUMNS}
+    for c in feature_columns:
+        types[c] = "[f]"
+    for c in extra_names:
+        types[c] = "[t]"
 
     rows: list[dict[str, str]] = []
     for r in records:
         rel_img = f"{images_subdir}/{r.object_id}.{image_ext}"
-        out_path = dest / rel_img
         if r.image is not None:
             import cv2 as cv  # local import keeps module import light
 
-            cv.imwrite(str(out_path), r.image)
+            cv.imwrite(str(dest / rel_img), r.image)
         elif r.image_path is not None:
             import shutil
 
@@ -317,10 +343,13 @@ def write_ecotaxa_export(
 
         row = {
             "img_file_name": rel_img,
+            "img_rank": "1",
             "object_id": r.object_id,
+            "object_annotation_category": r.category or "",
             "object_annotation_status": r.status,
-            "object_annotation_category": r.label or "",
             "object_annotation_hierarchy": r.hierarchy,
+            "object_prediction": r.prediction or "",
+            "sample_id": r.sample_id,
         }
         for name in feature_names:
             # str(float(...)) avoids numpy scalar reprs like "np.float64(7.0)"
@@ -333,6 +362,8 @@ def write_ecotaxa_export(
     with open(tsv_path, "w", newline="", encoding="utf-8-sig") as fh:
         writer = csv.DictWriter(fh, fieldnames=header, delimiter="\t")
         writer.writeheader()
+        if include_type_row:
+            writer.writerow(types)
         writer.writerows(rows)
 
     return tsv_path

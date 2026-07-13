@@ -85,7 +85,7 @@ def _det(object_id, x, y, w, h, frame="f1", label=None):
         object_id,
         label=label,
         features={"bx": x, "by": y, "width": w, "height": h},
-        raw={"source_frame": frame},
+        raw={"sample_id": frame},  # EcoTaxa source-frame column
     )
 
 

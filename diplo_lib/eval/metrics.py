@@ -207,13 +207,14 @@ def _iou(a: tuple[float, float, float, float], b: tuple[float, float, float, flo
 class DetectionPRF(Metric):
     """Detection precision / recall / F1 by greedy IoU matching per source frame.
 
-    The source frame is read from a configurable raw column (default
-    ``source_frame``); objects without one are pooled into a single frame.
+    The source frame is read from a configurable raw column (default ``sample_id``,
+    the EcoTaxa convention for grouping objects by source frame); objects without
+    one are pooled into a single frame.
     """
 
     name = "detection_prf"
 
-    def __init__(self, iou_threshold: float = 0.5, frame_column: str = "source_frame"):
+    def __init__(self, iou_threshold: float = 0.5, frame_column: str = "sample_id"):
         self.iou_threshold = iou_threshold
         self.frame_column = frame_column
 
