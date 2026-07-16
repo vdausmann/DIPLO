@@ -25,6 +25,13 @@ from .metrics import (
 from .workflow import LoadedWorkflow, build_workflow, load_workflow
 from .runner import BenchmarkRun, DirectorySource, run_workflow, run_workflow_over_directory
 from .compare import ComparisonResult, compare, plot_comparison
+from .dataset import (
+    DatasetStats,
+    ImageStats,
+    analyse_directory,
+    analyse_ecotaxa_export,
+    plot_stat,
+)
 
 __all__ = [
     "LoadedWorkflow",
@@ -37,6 +44,11 @@ __all__ = [
     "ComparisonResult",
     "compare",
     "plot_comparison",
+    "DatasetStats",
+    "ImageStats",
+    "analyse_directory",
+    "analyse_ecotaxa_export",
+    "plot_stat",
     "EcoTaxaObject",
     "EcoTaxaExport",
     "EcoTaxaWriteRecord",

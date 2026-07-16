@@ -17,10 +17,9 @@ from typing import Optional, Union
 import cv2 as cv
 
 from ..core.types import ColorImage, GrayScaleImage, Int, String
+from .dataset import IMAGE_EXTENSIONS
 from .ecotaxa import EcoTaxaObject, EcoTaxaWriteRecord, load_ecotaxa_export, write_ecotaxa_export
 from .workflow import LoadedWorkflow, load_workflow
-
-_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"}
 
 
 class DirectorySource:
@@ -35,7 +34,7 @@ class DirectorySource:
         self.directory = Path(directory)
         self.files = sorted(
             p for p in self.directory.iterdir()
-            if p.is_file() and p.suffix.lower() in _IMAGE_EXTENSIONS
+            if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
         )
         self.current_frame_idx = 0
 
