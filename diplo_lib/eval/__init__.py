@@ -25,6 +25,7 @@ from .metrics import (
 from .workflow import LoadedWorkflow, build_workflow, load_workflow
 from .runner import BenchmarkRun, DirectorySource, run_workflow, run_workflow_over_directory
 from .compare import ComparisonResult, compare, plot_comparison
+from .classify import classify_export, vit_classifier
 from .dataset import (
     DatasetStats,
     ImageStats,
@@ -44,6 +45,8 @@ __all__ = [
     "ComparisonResult",
     "compare",
     "plot_comparison",
+    "classify_export",
+    "vit_classifier",
     "DatasetStats",
     "ImageStats",
     "analyse_directory",
