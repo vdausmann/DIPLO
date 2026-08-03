@@ -1,0 +1,210 @@
+{
+  "nodes": {
+    "6df432a3-e16a-4f51-aa00-be18c15f6af1": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 5,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 894.0,
+      "y": 879.0
+    },
+    "3afe22e1-f34c-4f58-b06a-b0637951667c": {
+      "node": {
+        "node_type": "MinNode",
+        "params": {
+          "n_inputs": 5
+        },
+        "external_inputs": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 1093.0,
+      "y": 832.0
+    },
+    "c418b813-c5ad-4ba5-9794-d44aa7836e8b": {
+      "node": {
+        "node_type": "ThresholdNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          25.0,
+          null,
+          null
+        ]
+      },
+      "x": 1932.0,
+      "y": 805.0
+    },
+    "9ad82f74-1339-44fc-9816-8b0f6e5696fd": {
+      "node": {
+        "node_type": "SourceNode",
+        "params": {
+          "n_frames": 1,
+          "grayscale_mode": true
+        },
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 1133.0,
+      "y": 1135.0
+    },
+    "33a4d560-e10b-4cd4-b0c4-abb3d3e9bf4c": {
+      "node": {
+        "node_type": "ABSDiffNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null
+        ]
+      },
+      "x": 1306.0,
+      "y": 906.0
+    },
+    "1fde12aa-82f0-4038-ab08-f267e5250336": {
+      "node": {
+        "node_type": "FindContoursNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 2122.0,
+      "y": 783.0
+    },
+    "af7838cb-8dbd-4ed8-97a4-532b6beb4dab": {
+      "node": {
+        "node_type": "InvertNode",
+        "params": {},
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 1431.0,
+      "y": 1161.0
+    },
+    "f53d27e0-91f0-43f6-b3e5-2ef3bd164993": {
+      "node": {
+        "node_type": "DeconvolutionNode",
+        "params": {},
+        "external_inputs": [
+          null,
+          null,
+          null
+        ]
+      },
+      "x": 1593.0,
+      "y": 947.0
+    },
+    "3eab2d6e-ecfa-41e0-90e3-c34800297d55": {
+      "node": {
+        "node_type": "InvertNode",
+        "params": {},
+        "external_inputs": [
+          null
+        ]
+      },
+      "x": 1759.0,
+      "y": 1192.0
+    }
+  },
+  "connections": {
+    "3afe22e1-f34c-4f58-b06a-b0637951667c": [
+      [
+        0,
+        "6df432a3-e16a-4f51-aa00-be18c15f6af1",
+        0
+      ],
+      [
+        1,
+        "6df432a3-e16a-4f51-aa00-be18c15f6af1",
+        1
+      ],
+      [
+        2,
+        "6df432a3-e16a-4f51-aa00-be18c15f6af1",
+        2
+      ],
+      [
+        3,
+        "6df432a3-e16a-4f51-aa00-be18c15f6af1",
+        3
+      ],
+      [
+        4,
+        "6df432a3-e16a-4f51-aa00-be18c15f6af1",
+        4
+      ]
+    ],
+    "c418b813-c5ad-4ba5-9794-d44aa7836e8b": [
+      [
+        0,
+        "3eab2d6e-ecfa-41e0-90e3-c34800297d55",
+        0
+      ]
+    ],
+    "33a4d560-e10b-4cd4-b0c4-abb3d3e9bf4c": [
+      [
+        0,
+        "3afe22e1-f34c-4f58-b06a-b0637951667c",
+        0
+      ],
+      [
+        1,
+        "9ad82f74-1339-44fc-9816-8b0f6e5696fd",
+        0
+      ]
+    ],
+    "1fde12aa-82f0-4038-ab08-f267e5250336": [
+      [
+        0,
+        "c418b813-c5ad-4ba5-9794-d44aa7836e8b",
+        0
+      ],
+      [
+        1,
+        "9ad82f74-1339-44fc-9816-8b0f6e5696fd",
+        0
+      ]
+    ],
+    "af7838cb-8dbd-4ed8-97a4-532b6beb4dab": [
+      [
+        0,
+        "33a4d560-e10b-4cd4-b0c4-abb3d3e9bf4c",
+        0
+      ]
+    ],
+    "f53d27e0-91f0-43f6-b3e5-2ef3bd164993": [
+      [
+        0,
+        "af7838cb-8dbd-4ed8-97a4-532b6beb4dab",
+        0
+      ]
+    ],
+    "3eab2d6e-ecfa-41e0-90e3-c34800297d55": [
+      [
+        0,
+        "f53d27e0-91f0-43f6-b3e5-2ef3bd164993",
+        0
+      ]
+    ]
+  }
+}
