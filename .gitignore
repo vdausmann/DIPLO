@@ -37,6 +37,12 @@ Results/
 class_histograms/
 histograms/
 
+# Generated knowledge graph (rebuild with /graphify)
+graphify-out/
+
+# Local, machine-specific agent settings
+.claude/settings.local.json
+
 # Test files
 test.py
 test2.py
