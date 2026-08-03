@@ -138,7 +138,10 @@ roadmap.]`
 
 ## Acknowledgements
 
-`[TODO: funding, Tim3720 (original framework), collaborators.]`
+This work was supported by the Initiative and Networking Fund of the Helmholtz
+Association under the Helmholtz Imaging Platform (HIP) call (ZT-I-PF-4-045, DIPLO).
+
+`[TODO: Tim3720 (original framework), collaborators.]`
 
 ## References
 
